@@ -4,7 +4,7 @@ description: Vì sao các phiên bản được giữ trong IndexedDB, các file
 order: 10
 ---
 
-Các phiên bản được giữ trong **IndexedDB**: một database, `tv-stack-hot-update`, với file lưu theo SHA-256, nên các phiên bản dùng chung những file giống nhau.
+Các phiên bản được giữ trong **IndexedDB**: một database, `js-stack-hot-update`, với file lưu theo SHA-256, nên các phiên bản dùng chung những file giống nhau.
 
 | Store | Chứa |
 | --- | --- |
