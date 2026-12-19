@@ -40,5 +40,5 @@ Có ba nơi giữ các phiên bản của một mini app:
 | Kiểm tra có cần cập nhật store | `needsStoreUpdate` (`minShell` và `checkShared` của micro) |
 | Kiểm tra manifest | chữ ký, cấu trúc, ứng dụng, kênh, `seq` |
 | Nạp code | các hook `beforeLoadApp`, `fetch` và `loadEntry` của plugin |
-| Lưu trữ | `indexedDbStore()` (database `tv-stack-hot-update`) |
-| Công cụ phát hành | CLI `hot-update` và `@tv-stack/hot-update/node` |
+| Lưu trữ | `indexedDbStore()` (database `js-stack-hot-update`) |
+| Công cụ phát hành | CLI `hot-update` và `@js-stack/hot-update/node` |

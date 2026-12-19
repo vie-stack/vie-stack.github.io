@@ -4,7 +4,7 @@ description: Why versions are kept in IndexedDB, how files are shared and cleane
 order: 10
 ---
 
-Versions are kept in **IndexedDB**: one database, `tv-stack-hot-update`, with files stored by SHA-256, so versions share their common files.
+Versions are kept in **IndexedDB**: one database, `js-stack-hot-update`, with files stored by SHA-256, so versions share their common files.
 
 | Store | Holds |
 | --- | --- |
