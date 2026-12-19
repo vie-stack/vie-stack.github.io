@@ -3,7 +3,7 @@ title: "@js-stack/hot-update"
 description: Cập nhật phần web của ứng dụng TV mà không cần phát hành lại trên store, dưới dạng một plugin của host @js-stack/micro.
 order: 2
 nav: "@js-stack/hot-update"
-source: https://github.com/tv-stack/stack
+source: https://github.com/vie-stack/stack
 ---
 
 `@js-stack/hot-update` cập nhật **phần web** của một ứng dụng TV (JavaScript, CSS và tài nguyên của nó) mà không cần phát hành lại trên store. Nó là một plugin của host [`@js-stack/micro`](/micro/): mỗi mini app (một remote của Module Federation) có thể nhận phiên bản mới từ một CDN tĩnh, trong khi shell mà store đã cài giữ nguyên.

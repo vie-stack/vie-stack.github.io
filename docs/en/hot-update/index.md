@@ -3,7 +3,7 @@ title: "@js-stack/hot-update"
 description: Updates the web part of a TV app without a store release, as a plugin of the @js-stack/micro host.
 order: 2
 nav: "@js-stack/hot-update"
-source: https://github.com/tv-stack/stack
+source: https://github.com/vie-stack/stack
 ---
 
 `@js-stack/hot-update` updates the **web part** of a TV app (its JavaScript, CSS and assets) without a store release. It is a plugin of the [`@js-stack/micro`](/micro/) host: each mini app (a Module Federation remote) can get new versions from a static CDN, while the shell that the store installed stays the same.

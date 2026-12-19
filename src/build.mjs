@@ -1,4 +1,4 @@
-// Builds the tv-stack site (https://tv-stack.github.io/) from the data files: the homepage that
+// Builds the vie-stack site (https://vie-stack.github.io/) from the data files: the homepage that
 // lists the stacks, the gallery of every stack's apps, the redirects for old URLs and the 404 page.
 // Plain Node (22 or later), no dependencies. GitHub Pages serves the main branch as it is, so the
 // built files are committed next to their sources.
@@ -27,7 +27,7 @@ const docsCss = readFileSync(join(root, "src/docs.css"), "utf8").trim();
 // English is the default and has no prefix; every other language lives under /<lang>/.
 const LOCALES = Object.keys(strings);
 const DEFAULT = "en";
-const ORIGIN = "https://tv-stack.github.io";
+const ORIGIN = "https://vie-stack.github.io";
 
 // ---- Checks: a mistake in the data fails the build instead of publishing a broken card. ----
 const problems = [];
@@ -103,7 +103,7 @@ ${head}<style>${css}${style}</style>
 </head>
 <body>
 <header class="top"><div class="wrap top-in">
-<a class="brand" href="${href("/")}"><img src="/favicon.svg" alt="" width="22" height="22">tv-stack</a>
+<a class="brand" href="${href("/")}"><img src="/favicon.svg" alt="" width="22" height="22">vie-stack</a>
 <nav class="nav" aria-label="${esc(t.navLabel)}">${nav}</nav>
 <div class="tools">
 ${other ? `<a class="lang" href="${prefix(other)}${path}" hreflang="${other}" lang="${other}">${esc(strings[other].languageName)}</a>` : ""}
@@ -111,7 +111,7 @@ ${other ? `<a class="lang" href="${prefix(other)}${path}" hreflang="${other}" la
 </div>
 </div></header>
 <main>${body}</main>
-<footer class="foot"><div class="wrap foot-in"><span>tv-stack</span><a href="https://github.com/tv-stack">github.com/tv-stack</a></div></footer>
+<footer class="foot"><div class="wrap foot-in"><span>vie-stack</span><a href="https://github.com/vie-stack">github.com/vie-stack</a></div></footer>
 <script>${themeToggle}</script>
 ${scripts}</body>
 </html>

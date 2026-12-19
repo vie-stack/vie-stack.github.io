@@ -17,7 +17,7 @@
       "Remote + pointer",
       "@tv-ui"
     ],
-    "source": "https://github.com/tv-stack/tv-ui"
+    "source": "https://github.com/vie-stack/tv-ui"
   },
   {
     "id": "micro",
@@ -38,7 +38,7 @@
       "Any JS app",
       "TV preset"
     ],
-    "source": "https://github.com/tv-stack/stack/tree/main/packages/micro"
+    "source": "https://github.com/vie-stack/stack/tree/main/packages/micro"
   },
   {
     "id": "hot-update",
@@ -59,7 +59,7 @@
       "Tizen · webOS · Android TV",
       "@js-stack/hot-update"
     ],
-    "source": "https://github.com/tv-stack/stack/tree/main/packages/hot-update"
+    "source": "https://github.com/vie-stack/stack/tree/main/packages/hot-update"
   },
   {
     "id": "api",
@@ -80,7 +80,7 @@
       "Auth refresh",
       "@js-stack/api"
     ],
-    "source": "https://github.com/tv-stack/stack/tree/main/packages/api"
+    "source": "https://github.com/vie-stack/stack/tree/main/packages/api"
   },
   {
     "id": "player",
@@ -100,7 +100,7 @@
       "Official embeds",
       "@js-stack/player"
     ],
-    "source": "https://github.com/tv-stack/stack/tree/main/packages/player"
+    "source": "https://github.com/vie-stack/stack/tree/main/packages/player"
   },
   {
     "id": "nativescript",
@@ -111,16 +111,16 @@
     },
     "docs": true,
     "description": {
-      "en": "@tv-stack/nativescript runs a @js-stack/renderer app on Apple TV through NativeScript, from the same src/ as its web build: the Siri Remote as key events, no frames in the background. Experimental.",
-      "vi": "@tv-stack/nativescript chạy một ứng dụng @js-stack/renderer trên Apple TV qua NativeScript, từ cùng src/ với bản web: Siri Remote thành sự kiện phím, không vẽ khi chạy nền. Thử nghiệm."
+      "en": "@vie-stack/nativescript runs a @js-stack/renderer app on Apple TV through NativeScript, from the same src/ as its web build: the Siri Remote as key events, no frames in the background. Experimental.",
+      "vi": "@vie-stack/nativescript chạy một ứng dụng @js-stack/renderer trên Apple TV qua NativeScript, từ cùng src/ với bản web: Siri Remote thành sự kiện phím, không vẽ khi chạy nền. Thử nghiệm."
     },
     "tags": [
       "Apple TV",
       "tvOS",
       "Siri Remote",
-      "@tv-stack/nativescript"
+      "@vie-stack/nativescript"
     ],
-    "source": "https://github.com/tv-stack/stack/tree/main/packages/nativescript"
+    "source": "https://github.com/vie-stack/stack/tree/main/packages/nativescript"
   },
   {
     "id": "cli",
@@ -132,15 +132,15 @@
     "docs": true,
     "logo": "/logos/cli.svg",
     "description": {
-      "en": "@tv-stack/cli is tvs: one CLI to build, package, install and run tv-stack apps on Samsung Tizen (signed .wgt) and LG webOS (.ipk), as desktop apps (macOS, Windows, Linux) and phone apps (Android, iOS) through Tauri 2, with devices and a doctor for the SDK tools; on Apple TV it runs the @tv-stack/nativescript project (experimental).",
-      "vi": "@tv-stack/cli là tvs: một CLI để build, đóng gói, cài và chạy ứng dụng tv-stack trên Samsung Tizen (.wgt đã ký) và LG webOS (.ipk), thành ứng dụng desktop (macOS, Windows, Linux) và điện thoại (Android, iOS) qua Tauri 2, kèm danh sách thiết bị và lệnh doctor cho các công cụ SDK; trên Apple TV nó chạy dự án @tv-stack/nativescript (thử nghiệm)."
+      "en": "@vie-stack/cli is tvs: one CLI to build, package, install and run vie-stack apps on Samsung Tizen (signed .wgt) and LG webOS (.ipk), as desktop apps (macOS, Windows, Linux) and phone apps (Android, iOS) through Tauri 2, with devices and a doctor for the SDK tools; on Apple TV it runs the @vie-stack/nativescript project (experimental).",
+      "vi": "@vie-stack/cli là tvs: một CLI để build, đóng gói, cài và chạy ứng dụng vie-stack trên Samsung Tizen (.wgt đã ký) và LG webOS (.ipk), thành ứng dụng desktop (macOS, Windows, Linux) và điện thoại (Android, iOS) qua Tauri 2, kèm danh sách thiết bị và lệnh doctor cho các công cụ SDK; trên Apple TV nó chạy dự án @vie-stack/nativescript (thử nghiệm)."
     },
     "tags": [
       "Tizen · webOS",
       "Signed .wgt · .ipk",
       "Apple TV (experimental)",
-      "@tv-stack/cli"
+      "@vie-stack/cli"
     ],
-    "source": "https://github.com/tv-stack/stack/tree/main/packages/cli"
+    "source": "https://github.com/vie-stack/stack/tree/main/packages/cli"
   }
 ]

@@ -3,7 +3,7 @@ title: "@js-stack/micro"
 description: Micro-frontends on Module Federation for any JavaScript app: a host loads mini apps that are built and deployed on their own, at runtime, from their manifest URL.
 order: 1
 nav: "@js-stack/micro"
-source: https://github.com/tv-stack/stack
+source: https://github.com/vie-stack/stack
 ---
 
 Micro-frontends on Module Federation for any JavaScript app. A **host** (the app's shell) loads **mini apps** (federation remotes) that are built and deployed on their own, at runtime, from the URL of their `mf-manifest.json`. Host and mini apps share one copy of the framework runtime (`solid-js`, `react`, `vue`, ...). The host API is framework-free; a helper renders a mini app inside a Solid tree. TV apps turn on a preset for old engines: see [Running on TVs and old engines](/micro/old-engines).

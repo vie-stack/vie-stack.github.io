@@ -4,7 +4,7 @@ description: The same web build as a desktop app on macOS, Windows and Linux, in
 order: 1
 ---
 
-A tv-stack app's web build also runs as a **desktop app** on macOS, Windows and Linux. `tvs` puts it in a **Tauri 2** window: the system's web engine (WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux) in a small Rust shell. You write no Rust: the shell only opens the window, and its settings come from `tvs.config.ts`.
+A vie-stack app's web build also runs as a **desktop app** on macOS, Windows and Linux. `tvs` puts it in a **Tauri 2** window: the system's web engine (WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux) in a small Rust shell. You write no Rust: the shell only opens the window, and its settings come from `tvs.config.ts`.
 
 ```bash
 pnpm add -D @tauri-apps/cli@^2
@@ -43,7 +43,7 @@ app/
 
 ```ts
 // tvs.config.ts
-import { defineConfig } from "@tv-stack/cli";
+import { defineConfig } from "@vie-stack/cli";
 
 export default defineConfig({
   id: "com.example.news",
@@ -138,7 +138,7 @@ Linux desktop (linux): not ready
 
 ## Native plugins {#plugins}
 
-The plugins of `@tv-stack/native` that `plugins` in `tvs.config.ts` lists are built into the desktop apps too: `photos` saves to the user's Pictures or Movies folder, `pick` opens the system's open dialog, and `share` has no desktop sheet (`UNSUPPORTED`). `tvs` writes their lines in `Cargo.toml`, `src/plugins.rs` and `capabilities/tvs.json` on every desktop build and run. See [Native plugins](/cli/mobile#plugins).
+The plugins of `@vie-stack/native` that `plugins` in `tvs.config.ts` lists are built into the desktop apps too: `photos` saves to the user's Pictures or Movies folder, `pick` opens the system's open dialog, and `share` has no desktop sheet (`UNSUPPORTED`). `tvs` writes their lines in `Cargo.toml`, `src/plugins.rs` and `capabilities/tvs.json` on every desktop build and run. See [Native plugins](/cli/mobile#plugins).
 
 ## Signing {#signing}
 
@@ -146,7 +146,7 @@ Signing and notarizing use Tauri's own environment variables (`APPLE_SIGNING_IDE
 
 ## The example {#example}
 
-`examples/renderer-bench/desktop/` in the stack repository is the renderer bench as a desktop app: its unchanged `src/` in a Tauri window that opens the home screen of `@js-stack/renderer` (`tvstack.html`; Escape goes to the launcher with the other pages).
+`examples/renderer-bench/desktop/` in the stack repository is the renderer bench as a desktop app: its unchanged `src/` in a Tauri window that opens the home screen of `@js-stack/renderer` (`viestack.html`; Escape goes to the launcher with the other pages).
 
 ```bash
 pnpm build

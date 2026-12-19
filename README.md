@@ -1,16 +1,16 @@
-# tv-stack.github.io
+# vie-stack.github.io
 
-The tv-stack organisation's homepage, https://tv-stack.github.io/: one card per stack, the
+The vie-stack organisation's homepage, https://vie-stack.github.io/: one card per stack, the
 gallery of every stack's apps at `/apps`, and the docs of the stack repository's packages at
 the site root: `@js-stack/micro` at `/micro/`, `@js-stack/hot-update` at `/hot-update/`,
-`@js-stack/api` at `/api/`, `@js-stack/player` at `/player/`, `@tv-stack/nativescript` at
-`/nativescript/` and `@tv-stack/cli` at `/cli/`.
+`@js-stack/api` at `/api/`, `@js-stack/player` at `/player/`, `@vie-stack/nativescript` at
+`/nativescript/` and `@vie-stack/cli` at `/cli/`.
 English, and Vietnamese under `/vi/`; light and dark.
 
 GitHub Pages serves the `main` branch as it is (Settings > Pages: Deploy from a branch, `main`,
 `/ (root)`). tv-ui publishes its own site under its own path from its own repository
-(https://tv-stack.github.io/tv-ui/, deployed by tv-stack/tv-ui). The docs of
-[tv-stack/stack](https://github.com/tv-stack/stack) are built here, from `docs/`. Nothing else writes to this
+(https://vie-stack.github.io/tv-ui/, deployed by vie-stack/tv-ui). The docs of
+[vie-stack/stack](https://github.com/vie-stack/stack) are built here, from `docs/`. Nothing else writes to this
 repository; change it through pull requests.
 
 ## Files
@@ -52,12 +52,12 @@ Add an entry to `data/stacks.json`:
   "logo": "/my-stack/favicon.svg",
   "description": { "en": "One or two sentences.", "vi": "Một hai câu." },
   "tags": ["Short", "labels"],
-  "source": "https://github.com/tv-stack/my-stack"
+  "source": "https://github.com/vie-stack/my-stack"
 }
 ```
 
 `url` is one path, or one per language. A stack whose `url` is its docs built here (`docs/`) sets
-`"docs": true`: its button reads "Docs" instead of "Open" (`@js-stack/micro`, `@js-stack/hot-update`, `@js-stack/api`, `@js-stack/player`, `@tv-stack/nativescript` and `@tv-stack/cli` each have such a card). `logo` (a square image), `tags` and `source` are optional;
+`"docs": true`: its button reads "Docs" instead of "Open" (`@js-stack/micro`, `@js-stack/hot-update`, `@js-stack/api`, `@js-stack/player`, `@vie-stack/nativescript` and `@vie-stack/cli` each have such a card). `logo` (a square image), `tags` and `source` are optional;
 without a logo the card shows the name's first letters.
 
 ### Add an app
@@ -75,7 +75,7 @@ the apps by stack and names it on each card.
   "tags": ["TV · 1920×1080"],
   "about": { "en": "/my-stack/apps/my-app", "vi": "/my-stack/vi/apps/my-app" },
   "preview": "/my-stack/apps/my-app/preview/",
-  "source": "https://github.com/tv-stack/my-stack/tree/main/apps/my-app"
+  "source": "https://github.com/vie-stack/my-stack/tree/main/apps/my-app"
 }
 ```
 
@@ -102,10 +102,10 @@ The query string and the `#fragment` are kept.
 
 `docs/en/micro/`, `docs/en/hot-update/`, `docs/en/api/`, `docs/en/player/`,
 `docs/en/nativescript/` and `docs/en/cli/` hold the docs of `@js-stack/micro`, `@js-stack/hot-update`,
-`@js-stack/api`, `@js-stack/player`, `@tv-stack/nativescript` and `@tv-stack/cli`, and `docs/vi/` their Vietnamese translation. `docs/<lang>/<path>.md` becomes the page `/<path>` (English) or
+`@js-stack/api`, `@js-stack/player`, `@vie-stack/nativescript` and `@vie-stack/cli`, and `docs/vi/` their Vietnamese translation. `docs/<lang>/<path>.md` becomes the page `/<path>` (English) or
 `/vi/<path>`; an `index.md` is its folder's page (`docs/en/micro/index.md` is `/micro/`). All docs pages share one sidebar, one group per top
 folder.
-The pages are the long form of the package READMEs in tv-stack/stack: a change to an API, an
+The pages are the long form of the package READMEs in vie-stack/stack: a change to an API, an
 option, a default, an error code or a limit there needs the same change here, in both languages,
 in a pull request to this repository.
 

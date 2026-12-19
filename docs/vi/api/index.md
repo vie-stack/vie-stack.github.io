@@ -3,7 +3,7 @@ title: "@js-stack/api"
 description: Một HTTP client nhỏ trên fetch cho mọi dự án JavaScript, có timeout, huỷ request, một kiểu lỗi duy nhất, auth tuỳ chọn và hook cho framework tuỳ chọn.
 order: 3
 nav: "@js-stack/api"
-source: https://github.com/tv-stack/stack
+source: https://github.com/vie-stack/stack
 ---
 
 `@js-stack/api` gửi request HTTP bằng `fetch`. Nó chạy trong mọi dự án JavaScript: trình duyệt (kể cả engine TV từ Chromium 68), Node 18 trở lên, Deno, Bun và web worker. Nó không cần framework nào và không có dependency.

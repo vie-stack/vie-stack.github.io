@@ -3,7 +3,7 @@ title: "@js-stack/micro"
 description: Micro-frontend trên Module Federation cho mọi ứng dụng JavaScript: host tải lúc chạy các mini app được build và triển khai riêng, từ URL manifest của chúng.
 order: 1
 nav: "@js-stack/micro"
-source: https://github.com/tv-stack/stack
+source: https://github.com/vie-stack/stack
 ---
 
 Micro-frontend trên Module Federation cho mọi ứng dụng JavaScript. Một **host** (shell của ứng dụng) tải các **mini app** (remote của federation) được build và triển khai riêng, lúc chạy, từ URL `mf-manifest.json` của chúng. Host và các mini app dùng chung một bản runtime của framework (`solid-js`, `react`, `vue`, ...). API của host không phụ thuộc framework; một helper render mini app trong cây Solid. Ứng dụng TV bật một preset cho engine cũ: xem [Chạy trên TV và engine cũ](/micro/old-engines).

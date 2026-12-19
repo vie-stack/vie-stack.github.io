@@ -1,10 +1,10 @@
 ---
 title: Phone apps
-description: The same web build as an Android and iOS app, in a Tauri 2 webview, with tvs build and tvs run, and native plugins from @tv-stack/native.
+description: The same web build as an Android and iOS app, in a Tauri 2 webview, with tvs build and tvs run, and native plugins from @vie-stack/native.
 order: 2
 ---
 
-A tv-stack app's web build also runs as a **phone app** on Android and iOS. `tvs` puts it in a **Tauri 2** webview: the system's web engine (Android's WebView, iOS's WKWebView) in a small Rust shell, with the Android Studio and Xcode projects made for you. You write no Rust, Kotlin or Swift: the shell's settings come from `tvs.config.ts`, and native features are opt-in plugins.
+A vie-stack app's web build also runs as a **phone app** on Android and iOS. `tvs` puts it in a **Tauri 2** webview: the system's web engine (Android's WebView, iOS's WKWebView) in a small Rust shell, with the Android Studio and Xcode projects made for you. You write no Rust, Kotlin or Swift: the shell's settings come from `tvs.config.ts`, and native features are opt-in plugins.
 
 ```bash
 pnpm add -D @tauri-apps/cli@^2
@@ -44,7 +44,7 @@ app/
 
 ## What every phone app gets {#shell}
 
-Every phone app has the **mobile shell**, a small plugin of `@tv-stack/cli` (Rust, Kotlin and Swift), with web-like defaults:
+Every phone app has the **mobile shell**, a small plugin of `@vie-stack/cli` (Rust, Kotlin and Swift), with web-like defaults:
 
 - **Scrolling** as in a browser: the page scrolls and, on iOS, bounces as it does in the system browser.
 - **Safe areas**: the page is laid out inside the status bar, the navigation bar, the notch and the on-screen keyboard. Those areas show the theme color.
@@ -66,7 +66,7 @@ addEventListener("keydown", (e) => {
 
 ```ts
 // tvs.config.ts
-import { defineConfig } from "@tv-stack/cli";
+import { defineConfig } from "@vie-stack/cli";
 
 export default defineConfig({
   id: "com.example.news",
@@ -180,17 +180,17 @@ TVS_ANDROID_KEYSTORE_PASSWORD=... pnpm exec tvs build android
 
 ## Native plugins {#plugins}
 
-`@tv-stack/native` adds native features to the desktop and phone apps. Each is **opt in twice**: a subpath the page imports, and a plugin (Rust with Kotlin and Swift) that `tvs` builds into the app only when `plugins` lists it. An app that uses none has none of their code.
+`@vie-stack/native` adds native features to the desktop and phone apps. Each is **opt in twice**: a subpath the page imports, and a plugin (Rust with Kotlin and Swift) that `tvs` builds into the app only when `plugins` lists it. An app that uses none has none of their code.
 
 ```bash
-pnpm add @tv-stack/native
+pnpm add @vie-stack/native
 ```
 
 ```ts
-import { isNativeApp } from "@tv-stack/native";
-import { saveToPhotos } from "@tv-stack/native/photos";
-import { share } from "@tv-stack/native/share";
-import { pickMedia, pickedUrl } from "@tv-stack/native/pick";
+import { isNativeApp } from "@vie-stack/native";
+import { saveToPhotos } from "@vie-stack/native/photos";
+import { share } from "@vie-stack/native/share";
+import { pickMedia, pickedUrl } from "@vie-stack/native/pick";
 
 if (isNativeApp()) {
   canvas.toBlob((blob) => blob && saveToPhotos(blob, { album: "Shots" }));
@@ -202,9 +202,9 @@ if (isNativeApp()) {
 
 | Plugin   | Import                    | What it does                                                                                                                         | Size (min+gzip) |
 | -------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
-| `photos` | `@tv-stack/native/photos` | `saveToPhotos(source, { kind, name, album })`: an image or a video from a `Blob`, bytes, a picked file (`{ path }`) or a URL.        | about 1.4 KB    |
-| `share`  | `@tv-stack/native/share`  | `share({ title, text, url, files })`: the system share sheet; files as data or `{ path }`.                                           | about 1.3 KB    |
-| `pick`   | `@tv-stack/native/pick`   | `pickFiles({ multiple, types })`, `pickMedia({ kind, multiple })`: copies in the app's cache; `readPicked`, `pickedUrl`, `clearPicked`. | about 0.9 KB    |
+| `photos` | `@vie-stack/native/photos` | `saveToPhotos(source, { kind, name, album })`: an image or a video from a `Blob`, bytes, a picked file (`{ path }`) or a URL.        | about 1.4 KB    |
+| `share`  | `@vie-stack/native/share`  | `share({ title, text, url, files })`: the system share sheet; files as data or `{ path }`.                                           | about 1.3 KB    |
+| `pick`   | `@vie-stack/native/pick`   | `pickFiles({ multiple, types })`, `pickMedia({ kind, multiple })`: copies in the app's cache; `readPicked`, `pickedUrl`, `clearPicked`. | about 0.9 KB    |
 
 | Plugin   | Android                                  | iOS                         | macOS, Windows, Linux                  |
 | -------- | ---------------------------------------- | --------------------------- | -------------------------------------- |
@@ -217,7 +217,7 @@ if (isNativeApp()) {
 - Permissions: Android 10 and later need none to add to the library, and the pickers need none. iOS asks once before adding to the library, with the text of `ios.photoLibraryUsage`.
 - On Android the webview sends data to the app as JSON, so a large video is better saved from a file the app has (`{ path }`) than from a `Blob`.
 
-The full reference is the package README: https://github.com/tv-stack/stack/tree/main/packages/native
+The full reference is the package README: https://github.com/vie-stack/stack/tree/main/packages/native
 
 ## The example {#example}
 

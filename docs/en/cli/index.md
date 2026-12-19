@@ -1,12 +1,12 @@
 ---
-title: "@tv-stack/cli"
-description: tvs, one CLI to build, package, install and run tv-stack apps on Samsung Tizen, LG webOS, desktops (macOS, Windows, Linux), phones (Android, iOS) and, experimentally, Apple TV.
+title: "@vie-stack/cli"
+description: tvs, one CLI to build, package, install and run vie-stack apps on Samsung Tizen, LG webOS, desktops (macOS, Windows, Linux), phones (Android, iOS) and, experimentally, Apple TV.
 order: 6
-nav: "@tv-stack/cli"
-source: https://github.com/tv-stack/stack
+nav: "@vie-stack/cli"
+source: https://github.com/vie-stack/stack
 ---
 
-`@tv-stack/cli` is `tvs`: one command line for the whole way from a web build to an app running on a TV. It runs the app's web build (Vite), packages it for **Samsung Tizen** (a signed `.wgt`) and **LG webOS** (an `.ipk`), installs and starts it on a TV, lists the devices each SDK sees, and checks the SDK tools. The same web build runs as a **desktop app** on macOS, Windows and Linux, in a Tauri 2 window (see [Desktop apps](/cli/desktop)), and as a **phone app** on Android and iOS, in a Tauri 2 webview, with opt-in native plugins (see [Phone apps](/cli/mobile)). **Apple TV** is experimental: tvOS has no WebView, so `tvs` builds and runs the app's NativeScript project there ([`@tv-stack/nativescript`](/nativescript/), from the same `src/`).
+`@vie-stack/cli` is `tvs`: one command line for the whole way from a web build to an app running on a TV. It runs the app's web build (Vite), packages it for **Samsung Tizen** (a signed `.wgt`) and **LG webOS** (an `.ipk`), installs and starts it on a TV, lists the devices each SDK sees, and checks the SDK tools. The same web build runs as a **desktop app** on macOS, Windows and Linux, in a Tauri 2 window (see [Desktop apps](/cli/desktop)), and as a **phone app** on Android and iOS, in a Tauri 2 webview, with opt-in native plugins (see [Phone apps](/cli/mobile)). **Apple TV** is experimental: tvOS has no WebView, so `tvs` builds and runs the app's NativeScript project there ([`@vie-stack/nativescript`](/nativescript/), from the same `src/`).
 
 It is a **devDependency**. `tvs.config.ts` and the `tvs` binary run in Node; nothing of the package goes into the app's bundle, and the stack's size check fails if it ever does.
 
@@ -20,7 +20,7 @@ It is a **devDependency**. `tvs.config.ts` and the `tvs` binary run in Node; not
 ## Install
 
 ```bash
-pnpm add -D @tv-stack/cli
+pnpm add -D @vie-stack/cli
 pnpm exec tvs init      # writes tvs.config.ts
 pnpm exec tvs doctor    # which SDK tools are there, and how to get the others
 ```
@@ -31,7 +31,7 @@ Node 22.12 or later. Install the SDKs only for the platforms you use (see the pl
 
 ```ts
 // tvs.config.ts
-import { defineConfig } from "@tv-stack/cli";
+import { defineConfig } from "@vie-stack/cli";
 
 export default defineConfig({
   id: "com.example.news",
@@ -138,7 +138,7 @@ Tools: the webOS CLI (`npm install -g @webos-tools/cli`): `ares-install`, `ares-
 
 ## Apple TV (experimental) {#tvos}
 
-tvOS has **no WebView**, so the web build cannot run on Apple TV. The app runs there instead in a small **NativeScript project beside its `src/`**, booted by [`@tv-stack/nativescript`](/nativescript/), whose webpack build compiles the same `src/` (see [the project](/nativescript/#project)). `tvs` runs that project's own NativeScript CLI, in the folder `tvos.project` (default `nativescript`):
+tvOS has **no WebView**, so the web build cannot run on Apple TV. The app runs there instead in a small **NativeScript project beside its `src/`**, booted by [`@vie-stack/nativescript`](/nativescript/), whose webpack build compiles the same `src/` (see [the project](/nativescript/#project)). `tvs` runs that project's own NativeScript CLI, in the folder `tvos.project` (default `nativescript`):
 
 ```text
 app/
@@ -165,14 +165,14 @@ What works and what does not, as of December 2026:
 
 ## Phone apps {#mobile}
 
-`android` and `ios` run the same web build in a **Tauri 2** webview. `tvs init mobile` writes the project beside `src/` from the same template as the desktop one, `tvs` writes its `tauri.conf.json` and `Info.ios.plist` from the `mobile`, `android` and `ios` sections, `tvs run android` or `tvs run ios` opens the app on an emulator, a simulator or a connected phone on the dev server, and `tvs build` makes a debug APK, a release AAB and APK, a simulator app or a signed `.ipa`. Every phone app scrolls like a web page, stays inside the safe areas, takes its status bar color from the theme, and gets Android's Back button as an `Escape` key. Native features (save to the photo library, the share sheet, file and media pickers) are opt-in plugins of `@tv-stack/native`, on phones and desktops. The whole guide: [Phone apps](/cli/mobile).
+`android` and `ios` run the same web build in a **Tauri 2** webview. `tvs init mobile` writes the project beside `src/` from the same template as the desktop one, `tvs` writes its `tauri.conf.json` and `Info.ios.plist` from the `mobile`, `android` and `ios` sections, `tvs run android` or `tvs run ios` opens the app on an emulator, a simulator or a connected phone on the dev server, and `tvs build` makes a debug APK, a release AAB and APK, a simulator app or a signed `.ipa`. Every phone app scrolls like a web page, stays inside the safe areas, takes its status bar color from the theme, and gets Android's Back button as an `Escape` key. Native features (save to the photo library, the share sheet, file and media pickers) are opt-in plugins of `@vie-stack/native`, on phones and desktops. The whole guide: [Phone apps](/cli/mobile).
 
 ## Another platform {#platforms}
 
-Each target is a `Platform` object in `@tv-stack/cli/node`: its tools (for `tvs doctor`), `build`, `install`, `launch`, `devices`, and whether it packages the web build. The commands call only this interface, so another target is one more object, without a change to the commands.
+Each target is a `Platform` object in `@vie-stack/cli/node`: its tools (for `tvs doctor`), `build`, `install`, `launch`, `devices`, and whether it packages the web build. The commands call only this interface, so another target is one more object, without a change to the commands.
 
 ```ts
-import { main, PLATFORMS, type Platform } from "@tv-stack/cli/node";
+import { main, PLATFORMS, type Platform } from "@vie-stack/cli/node";
 
 // name, title, usesWebBuild, tools, build, install, launch, devices
 const myTv: Platform = createMyTvPlatform();
@@ -192,4 +192,4 @@ Every error is a `TvsError` whose message says what to do, with a `code`: `BAD_A
 - Not tested yet: the built-in `.ipk` packer and `tvs run webos` on an LG TV, the Apple TV commands with Xcode, the desktop builds on Windows and Linux, a physical phone, and the iOS device build.
 - No store upload, no webOS signing (webOS apps are not signed by the developer), and no file watching: use the web dev server while you work.
 
-The full reference is the package README: https://github.com/tv-stack/stack/tree/main/packages/cli
+The full reference is the package README: https://github.com/vie-stack/stack/tree/main/packages/cli

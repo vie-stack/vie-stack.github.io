@@ -11,6 +11,6 @@
     "tags": ["TV · 1920×1080", "Remote + mouse", "@tv-ui/block"],
     "about": { "en": "/tv-ui/apps/ott", "vi": "/tv-ui/vi/apps/ott" },
     "preview": "/tv-ui/apps/ott/preview/",
-    "source": "https://github.com/tv-stack/tv-ui/tree/main/apps/ott"
+    "source": "https://github.com/vie-stack/tv-ui/tree/main/apps/ott"
   }
 ]

@@ -1,10 +1,10 @@
 ---
 title: Ứng dụng điện thoại
-description: Cùng bản build web, thành ứng dụng Android và iOS trong một webview Tauri 2, với tvs build và tvs run, và các plugin native của @tv-stack/native.
+description: Cùng bản build web, thành ứng dụng Android và iOS trong một webview Tauri 2, với tvs build và tvs run, và các plugin native của @vie-stack/native.
 order: 2
 ---
 
-Bản build web của một ứng dụng tv-stack cũng chạy được thành **ứng dụng điện thoại** trên Android và iOS. `tvs` đặt nó vào một webview **Tauri 2**: engine web của hệ thống (WebView của Android, WKWebView của iOS) trong một lớp vỏ Rust nhỏ, với dự án Android Studio và Xcode được tạo sẵn cho bạn. Bạn không viết Rust, Kotlin hay Swift: các thiết lập của lớp vỏ lấy từ `tvs.config.ts`, và các tính năng native là plugin tuỳ chọn.
+Bản build web của một ứng dụng vie-stack cũng chạy được thành **ứng dụng điện thoại** trên Android và iOS. `tvs` đặt nó vào một webview **Tauri 2**: engine web của hệ thống (WebView của Android, WKWebView của iOS) trong một lớp vỏ Rust nhỏ, với dự án Android Studio và Xcode được tạo sẵn cho bạn. Bạn không viết Rust, Kotlin hay Swift: các thiết lập của lớp vỏ lấy từ `tvs.config.ts`, và các tính năng native là plugin tuỳ chọn.
 
 ```bash
 pnpm add -D @tauri-apps/cli@^2
@@ -44,7 +44,7 @@ app/
 
 ## Mọi ứng dụng điện thoại có gì {#shell}
 
-Mọi ứng dụng điện thoại có **mobile shell**, một plugin nhỏ của `@tv-stack/cli` (Rust, Kotlin và Swift), với các mặc định giống web:
+Mọi ứng dụng điện thoại có **mobile shell**, một plugin nhỏ của `@vie-stack/cli` (Rust, Kotlin và Swift), với các mặc định giống web:
 
 - **Cuộn** như trong trình duyệt: trang cuộn được và, trên iOS, nảy như trong trình duyệt của hệ thống.
 - **Vùng an toàn**: trang được bố trí bên trong thanh trạng thái, thanh điều hướng, tai thỏ và bàn phím ảo. Các vùng đó mang màu theme.
@@ -66,7 +66,7 @@ addEventListener("keydown", (e) => {
 
 ```ts
 // tvs.config.ts
-import { defineConfig } from "@tv-stack/cli";
+import { defineConfig } from "@vie-stack/cli";
 
 export default defineConfig({
   id: "com.example.news",
@@ -180,17 +180,17 @@ TVS_ANDROID_KEYSTORE_PASSWORD=... pnpm exec tvs build android
 
 ## Plugin native {#plugins}
 
-`@tv-stack/native` thêm tính năng native cho ứng dụng desktop và điện thoại. Mỗi plugin **phải bật ở hai chỗ**: một subpath mà trang import, và một plugin (Rust cùng Kotlin và Swift) mà `tvs` chỉ build vào ứng dụng khi `plugins` liệt kê nó. Ứng dụng không dùng plugin nào thì không chứa mã nào của chúng.
+`@vie-stack/native` thêm tính năng native cho ứng dụng desktop và điện thoại. Mỗi plugin **phải bật ở hai chỗ**: một subpath mà trang import, và một plugin (Rust cùng Kotlin và Swift) mà `tvs` chỉ build vào ứng dụng khi `plugins` liệt kê nó. Ứng dụng không dùng plugin nào thì không chứa mã nào của chúng.
 
 ```bash
-pnpm add @tv-stack/native
+pnpm add @vie-stack/native
 ```
 
 ```ts
-import { isNativeApp } from "@tv-stack/native";
-import { saveToPhotos } from "@tv-stack/native/photos";
-import { share } from "@tv-stack/native/share";
-import { pickMedia, pickedUrl } from "@tv-stack/native/pick";
+import { isNativeApp } from "@vie-stack/native";
+import { saveToPhotos } from "@vie-stack/native/photos";
+import { share } from "@vie-stack/native/share";
+import { pickMedia, pickedUrl } from "@vie-stack/native/pick";
 
 if (isNativeApp()) {
   canvas.toBlob((blob) => blob && saveToPhotos(blob, { album: "Shots" }));
@@ -202,9 +202,9 @@ if (isNativeApp()) {
 
 | Plugin   | Import                    | Làm gì                                                                                                                          | Kích thước (min+gzip) |
 | -------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `photos` | `@tv-stack/native/photos` | `saveToPhotos(source, { kind, name, album })`: một ảnh hoặc video từ `Blob`, byte, một file đã chọn (`{ path }`) hoặc một URL.   | khoảng 1,4 KB         |
-| `share`  | `@tv-stack/native/share`  | `share({ title, text, url, files })`: bảng chia sẻ của hệ thống; file dạng dữ liệu hoặc `{ path }`.                             | khoảng 1,3 KB         |
-| `pick`   | `@tv-stack/native/pick`   | `pickFiles({ multiple, types })`, `pickMedia({ kind, multiple })`: bản sao trong cache của ứng dụng; `readPicked`, `pickedUrl`, `clearPicked`. | khoảng 0,9 KB |
+| `photos` | `@vie-stack/native/photos` | `saveToPhotos(source, { kind, name, album })`: một ảnh hoặc video từ `Blob`, byte, một file đã chọn (`{ path }`) hoặc một URL.   | khoảng 1,4 KB         |
+| `share`  | `@vie-stack/native/share`  | `share({ title, text, url, files })`: bảng chia sẻ của hệ thống; file dạng dữ liệu hoặc `{ path }`.                             | khoảng 1,3 KB         |
+| `pick`   | `@vie-stack/native/pick`   | `pickFiles({ multiple, types })`, `pickMedia({ kind, multiple })`: bản sao trong cache của ứng dụng; `readPicked`, `pickedUrl`, `clearPicked`. | khoảng 0,9 KB |
 
 | Plugin   | Android                              | iOS                              | macOS, Windows, Linux                     |
 | -------- | ------------------------------------ | -------------------------------- | ----------------------------------------- |
@@ -217,7 +217,7 @@ if (isNativeApp()) {
 - Quyền: Android 10 trở lên không cần quyền nào để thêm vào thư viện, và các trình chọn cũng không cần. iOS hỏi một lần trước khi thêm vào thư viện, với lời của `ios.photoLibraryUsage`.
 - Trên Android, webview gửi dữ liệu tới ứng dụng dưới dạng JSON, nên một video lớn nên được lưu từ một file ứng dụng đang có (`{ path }`) hơn là từ một `Blob`.
 
-Tài liệu tham khảo đầy đủ là README của gói: https://github.com/tv-stack/stack/tree/main/packages/native
+Tài liệu tham khảo đầy đủ là README của gói: https://github.com/vie-stack/stack/tree/main/packages/native
 
 ## Ví dụ {#example}
 
