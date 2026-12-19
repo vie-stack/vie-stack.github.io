@@ -1,5 +1,5 @@
 {
-  "name": "tv-stack.github.io",
+  "name": "vie-stack.github.io",
   "private": true,
   "scripts": {
     "lint": "oxlint",

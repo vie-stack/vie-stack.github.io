@@ -1,12 +1,12 @@
 ---
-title: "@tv-stack/nativescript"
+title: "@vie-stack/nativescript"
 description: Run a @js-stack/renderer app on Apple TV through NativeScript, from the same src/ as its web build, with the Siri Remote as key events.
 order: 5
-nav: "@tv-stack/nativescript"
-source: https://github.com/tv-stack/stack
+nav: "@vie-stack/nativescript"
+source: https://github.com/vie-stack/stack
 ---
 
-`@tv-stack/nativescript` runs a `@js-stack/renderer` app on **Apple TV** (tvOS). tvOS has no browser and no WebView, so the app runs in NativeScript instead: JavaScript on V8 inside a native app, with the renderer drawing WebGL1 into an `@nativescript/canvas` view. The app keeps one `src/`: the web build stays on Vite, and a small `nativescript/` project beside it builds the Apple TV app. Nothing in `src/` is written for it.
+`@vie-stack/nativescript` runs a `@js-stack/renderer` app on **Apple TV** (tvOS). tvOS has no browser and no WebView, so the app runs in NativeScript instead: JavaScript on V8 inside a native app, with the renderer drawing WebGL1 into an `@nativescript/canvas` view. The app keeps one `src/`: the web build stays on Vite, and a small `nativescript/` project beside it builds the Apple TV app. Nothing in `src/` is written for it.
 
 It is **experimental**: NativeScript's tvOS support ships on the `tvos` npm dist-tags only, and `@nativescript/canvas` has tvOS builds in its 3.0.0 alphas.
 
@@ -14,9 +14,9 @@ It is **experimental**: NativeScript's tvOS support ships on the `tvos` npm dist
 
 - **The canvas**: the app's own `createRenderer()` gets the native `Canvas` view as its canvas.
 - **Browser globals**: what the renderer and a browser app read that the canvas polyfill lacks: working `document` and `window` events, a `file:` `location` and `history` (hash routing works), `XMLHttpRequest` and `fetch` for the app's own files by relative URL. Image workers from `blob:` are refused, so the renderer decodes images on the main thread.
-- **The Siri Remote**: arrows, Select, Menu and Play/Pause as `keydown` and `keyup` on `document`, a held arrow repeating like a keyboard. `@tv-stack/focus` and the app's key handlers work unchanged.
+- **The Siri Remote**: arrows, Select, Menu and Play/Pause as `keydown` and `keyup` on `document`, a held arrow repeating like a keyboard. `@vie-stack/focus` and the app's key handlers work unchanged.
 - **Background**: no frame runs while the app is in the background, and `document` becomes `hidden` with a `visibilitychange` event.
-- **The build**: `withTvStack`, a helper for `@nativescript/webpack` that compiles `src/` as the web Vite build does (Solid JSX, aliases, `import.meta.env`, `public/`).
+- **The build**: `withVieStack`, a helper for `@nativescript/webpack` that compiles `src/` as the web Vite build does (Solid JSX, aliases, `import.meta.env`, `public/`).
 
 Nothing of this package goes into a web build: only the `nativescript/` project imports it.
 
@@ -44,7 +44,7 @@ my-app/
     app/app.ts         the boot
     App_Resources/     Info.plist, build.xcconfig
     nativescript.config.ts
-    webpack.config.js  withTvStack(...)
+    webpack.config.js  withVieStack(...)
     package.json
     pnpm-workspace.yaml
 ```
@@ -64,13 +64,13 @@ overrides:
   webpack: 5.111.0
 ```
 
-Its `package.json` lists `@tv-stack/nativescript`, the packages of the table, `@solidjs/compiler` and the app's own runtime dependencies (`@js-stack/renderer`, `solid-js`, `@solidjs/universal`, whatever `src/` imports). `examples/renderer-bench/nativescript/` in the stack repository is a complete project around the renderer bench's unchanged `src/`.
+Its `package.json` lists `@vie-stack/nativescript`, the packages of the table, `@solidjs/compiler` and the app's own runtime dependencies (`@js-stack/renderer`, `solid-js`, `@solidjs/universal`, whatever `src/` imports). `examples/renderer-bench/nativescript/` in the stack repository is a complete project around the renderer bench's unchanged `src/`.
 
 ## The boot {#boot}
 
 ```ts
 // nativescript/app/app.ts
-import { runTvApp } from "@tv-stack/nativescript/app";
+import { runTvApp } from "@vie-stack/nativescript/app";
 
 runTvApp({ entry: () => import("../../src/main") });
 ```
@@ -82,12 +82,12 @@ runTvApp({ entry: () => import("../../src/main") });
 ```js
 // nativescript/webpack.config.js
 const webpack = require("@nativescript/webpack");
-const { withTvStack } = require("@tv-stack/nativescript/webpack");
+const { withVieStack } = require("@vie-stack/nativescript/webpack");
 
 module.exports = (env) => {
   webpack.init(env);
   webpack.chainWebpack((config) => {
-    withTvStack(config, {
+    withVieStack(config, {
       src: "../src",
       publicDir: "../public",
       alias: { "~": "../src" },
@@ -98,7 +98,7 @@ module.exports = (env) => {
 };
 ```
 
-`withTvStack` compiles `.tsx` and `.jsx` with the Solid compiler in universal mode for `@js-stack/renderer/solid`, resolves packages with the `browser` conditions (the base config targets Node, which would give Solid's server build), takes them from the project's own `node_modules` first (one copy of `solid-js`), defines `import.meta.env` as Vite does, copies `public/` into the app, and turns each package in `stubs` (one with no Apple TV build) into an empty module. It needs Node 22.12 or newer.
+`withVieStack` compiles `.tsx` and `.jsx` with the Solid compiler in universal mode for `@js-stack/renderer/solid`, resolves packages with the `browser` conditions (the base config targets Node, which would give Solid's server build), takes them from the project's own `node_modules` first (one copy of `solid-js`), defines `import.meta.env` as Vite does, copies `public/` into the app, and turns each package in `stubs` (one with no Apple TV build) into an empty module. It needs Node 22.12 or newer.
 
 ## The Siri Remote {#remote}
 
@@ -130,11 +130,11 @@ pnpm exec webpack --config webpack.config.js --env tvos --env platform=tvos --en
 
 ## What is tested and limits {#limits}
 
-- Unit tests with NativeScript mocked: the shims, the canvas binding with the real renderer, the key events and `@tv-stack/focus` driven by them, the remote and the Menu modes on a fake UIKit, the background pause, the boot and the webpack helper.
-- The renderer bench's unchanged `src/` is bundled by the real `@nativescript/webpack` with `withTvStack`.
+- Unit tests with NativeScript mocked: the shims, the canvas binding with the real renderer, the key events and `@vie-stack/focus` driven by them, the remote and the Menu modes on a fake UIKit, the background pause, the boot and the webpack helper.
+- The renderer bench's unchanged `src/` is bundled by the real `@nativescript/webpack` with `withVieStack`.
 - **Not run yet: a simulator or device build.** It needs Xcode.
 - No `<video>`: there is no DOM. A player on Apple TV is a native view, not covered.
 - Swipes on the touch surface are not read; navigation is by clicks of the remote.
 - No web inspector: debug in the browser first, then with the console on the simulator.
 
-The full reference (every option and piece) is the package's [README](https://github.com/tv-stack/stack/blob/main/packages/nativescript/README.md).
+The full reference (every option and piece) is the package's [README](https://github.com/vie-stack/stack/blob/main/packages/nativescript/README.md).

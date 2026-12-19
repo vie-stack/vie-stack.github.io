@@ -4,7 +4,7 @@ description: Cùng bản build web, thành ứng dụng desktop trên macOS, Win
 order: 1
 ---
 
-Bản build web của một ứng dụng tv-stack cũng chạy được thành **ứng dụng desktop** trên macOS, Windows và Linux. `tvs` đặt nó vào một cửa sổ **Tauri 2**: engine web của hệ thống (WKWebView trên macOS, WebView2 trên Windows, WebKitGTK trên Linux) trong một lớp vỏ Rust nhỏ. Bạn không viết Rust: lớp vỏ chỉ mở cửa sổ, và các thiết lập của nó lấy từ `tvs.config.ts`.
+Bản build web của một ứng dụng vie-stack cũng chạy được thành **ứng dụng desktop** trên macOS, Windows và Linux. `tvs` đặt nó vào một cửa sổ **Tauri 2**: engine web của hệ thống (WKWebView trên macOS, WebView2 trên Windows, WebKitGTK trên Linux) trong một lớp vỏ Rust nhỏ. Bạn không viết Rust: lớp vỏ chỉ mở cửa sổ, và các thiết lập của nó lấy từ `tvs.config.ts`.
 
 ```bash
 pnpm add -D @tauri-apps/cli@^2
@@ -43,7 +43,7 @@ app/
 
 ```ts
 // tvs.config.ts
-import { defineConfig } from "@tv-stack/cli";
+import { defineConfig } from "@vie-stack/cli";
 
 export default defineConfig({
   id: "com.example.news",
@@ -138,7 +138,7 @@ Linux desktop (linux): not ready
 
 ## Plugin native {#plugins}
 
-Các plugin của `@tv-stack/native` mà `plugins` trong `tvs.config.ts` liệt kê cũng được build vào ứng dụng desktop: `photos` lưu vào thư mục Pictures hoặc Movies của người dùng, `pick` mở hộp thoại mở file của hệ thống, còn `share` không có bảng chia sẻ trên desktop (`UNSUPPORTED`). `tvs` ghi các dòng của chúng vào `Cargo.toml`, `src/plugins.rs` và `capabilities/tvs.json` ở mỗi lần build và chạy desktop. Xem [Plugin native](/cli/mobile#plugins).
+Các plugin của `@vie-stack/native` mà `plugins` trong `tvs.config.ts` liệt kê cũng được build vào ứng dụng desktop: `photos` lưu vào thư mục Pictures hoặc Movies của người dùng, `pick` mở hộp thoại mở file của hệ thống, còn `share` không có bảng chia sẻ trên desktop (`UNSUPPORTED`). `tvs` ghi các dòng của chúng vào `Cargo.toml`, `src/plugins.rs` và `capabilities/tvs.json` ở mỗi lần build và chạy desktop. Xem [Plugin native](/cli/mobile#plugins).
 
 ## Ký {#signing}
 
@@ -146,7 +146,7 @@ Việc ký và notarize dùng các biến môi trường riêng của Tauri (`AP
 
 ## Ví dụ {#example}
 
-`examples/renderer-bench/desktop/` trong repository stack là renderer bench ở dạng ứng dụng desktop: `src/` không đổi của nó trong một cửa sổ Tauri mở màn hình chính của `@js-stack/renderer` (`tvstack.html`; phím Escape về trang chọn với các trang khác).
+`examples/renderer-bench/desktop/` trong repository stack là renderer bench ở dạng ứng dụng desktop: `src/` không đổi của nó trong một cửa sổ Tauri mở màn hình chính của `@js-stack/renderer` (`viestack.html`; phím Escape về trang chọn với các trang khác).
 
 ```bash
 pnpm build

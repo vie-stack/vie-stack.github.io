@@ -3,7 +3,7 @@ title: "@js-stack/api"
 description: A small HTTP client on fetch for any JavaScript project, with timeouts, cancellation, one error type, opt-in auth and opt-in framework hooks.
 order: 3
 nav: "@js-stack/api"
-source: https://github.com/tv-stack/stack
+source: https://github.com/vie-stack/stack
 ---
 
 `@js-stack/api` sends HTTP requests with `fetch`. It works in any JavaScript project: browsers (TV engines from Chromium 68 included), Node 18 and later, Deno, Bun and web workers. It needs no framework and has no dependencies.

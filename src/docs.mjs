@@ -1,6 +1,6 @@
 // The docs pages: docs/<lang>/<path>.md becomes the page /<lang>/<path> (English without the
 // prefix), docs/<lang>/<path>/index.md the page /<lang>/<path>/. Today they hold the docs of the
-// tv-stack/stack repository's packages: docs/en/micro (/micro/), docs/en/hot-update
+// vie-stack/stack repository's packages: docs/en/micro (/micro/), docs/en/hot-update
 // (/hot-update/) and docs/en/api (/api/).
 //
 // Each top folder is one group of one shared sidebar: groups ordered by their index.md's `order`,
@@ -125,7 +125,7 @@ export function buildDocs({ byLocale, locales, defaultLocale, strings, page }) {
         q ? `<a class="${cls}" href="${href(q)}"><span class="kicker">${esc(label)}</span><span>${esc(q.data.title)}</span></a>` : "<span></span>";
       const kicker = groupOf.index?.data.nav ?? groupOf.group;
       const source = groupOf.index?.data.source;
-      const edit = `https://github.com/tv-stack/tv-stack.github.io/blob/main/${p.file}`;
+      const edit = `https://github.com/vie-stack/vie-stack.github.io/blob/main/${p.file}`;
       const body = `<div class="wrap docs">
 <aside class="side" aria-label="${esc(t.docsPages)}"><nav>${nav}</nav></aside>
 <article class="doc">
@@ -139,7 +139,7 @@ ${html}<nav class="pager" aria-label="${esc(t.docsPager)}">${pager(prev, "prev",
 </article>
 <aside class="toc" aria-label="${esc(t.docsToc)}">${toc.length ? `<div class="kicker">${esc(t.docsToc)}</div>${tocList}` : ""}</aside>
 </div>`;
-      const title = p.data.title === kicker ? `${kicker} · tv-stack` : `${p.data.title} · ${kicker} · tv-stack`;
+      const title = p.data.title === kicker ? `${kicker} · vie-stack` : `${p.data.title} · ${kicker} · vie-stack`;
       out.push([
         `${prefix(l)}${p.path}`,
         page({

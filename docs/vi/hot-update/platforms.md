@@ -4,7 +4,7 @@ description: CSP và config mà gói trên store cần trên Samsung Tizen, LG w
 order: 11
 ---
 
-Gói trên store phải đi kèm các thiết lập cho phép nó với tới CDN và chạy module `blob:`. Chúng không thể đổi bằng một bản cập nhật nóng. Các template nằm trong [thư mục `templates/`](https://github.com/tv-stack/stack/tree/main/packages/hot-update/templates) của package.
+Gói trên store phải đi kèm các thiết lập cho phép nó với tới CDN và chạy module `blob:`. Chúng không thể đổi bằng một bản cập nhật nóng. Các template nằm trong [thư mục `templates/`](https://github.com/vie-stack/stack/tree/main/packages/hot-update/templates) của package.
 
 ## Content-Security-Policy
 

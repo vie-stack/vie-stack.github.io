@@ -1,12 +1,12 @@
 ---
-title: "@tv-stack/cli"
-description: tvs, một CLI duy nhất để build, đóng gói, cài và chạy ứng dụng tv-stack trên Samsung Tizen, LG webOS, máy tính (macOS, Windows, Linux), điện thoại (Android, iOS) và, ở dạng thử nghiệm, Apple TV.
+title: "@vie-stack/cli"
+description: tvs, một CLI duy nhất để build, đóng gói, cài và chạy ứng dụng vie-stack trên Samsung Tizen, LG webOS, máy tính (macOS, Windows, Linux), điện thoại (Android, iOS) và, ở dạng thử nghiệm, Apple TV.
 order: 6
-nav: "@tv-stack/cli"
-source: https://github.com/tv-stack/stack
+nav: "@vie-stack/cli"
+source: https://github.com/vie-stack/stack
 ---
 
-`@tv-stack/cli` là `tvs`: một dòng lệnh cho cả quãng đường từ bản build web tới ứng dụng chạy trên TV. Nó chạy bước build web của ứng dụng (Vite), đóng gói cho **Samsung Tizen** (một file `.wgt` đã ký) và **LG webOS** (một file `.ipk`), cài và mở ứng dụng trên TV, liệt kê thiết bị mà từng SDK thấy, và kiểm tra các công cụ SDK. Cùng bản build web đó chạy thành **ứng dụng desktop** trên macOS, Windows và Linux, trong một cửa sổ Tauri 2 (xem [Ứng dụng desktop](/cli/desktop)), và thành **ứng dụng điện thoại** trên Android và iOS, trong một webview Tauri 2, với các plugin native tuỳ chọn (xem [Ứng dụng điện thoại](/cli/mobile)). **Apple TV** đang ở dạng thử nghiệm: tvOS không có WebView, nên ở đó `tvs` build và chạy dự án NativeScript của ứng dụng ([`@tv-stack/nativescript`](/nativescript/), từ cùng `src/`).
+`@vie-stack/cli` là `tvs`: một dòng lệnh cho cả quãng đường từ bản build web tới ứng dụng chạy trên TV. Nó chạy bước build web của ứng dụng (Vite), đóng gói cho **Samsung Tizen** (một file `.wgt` đã ký) và **LG webOS** (một file `.ipk`), cài và mở ứng dụng trên TV, liệt kê thiết bị mà từng SDK thấy, và kiểm tra các công cụ SDK. Cùng bản build web đó chạy thành **ứng dụng desktop** trên macOS, Windows và Linux, trong một cửa sổ Tauri 2 (xem [Ứng dụng desktop](/cli/desktop)), và thành **ứng dụng điện thoại** trên Android và iOS, trong một webview Tauri 2, với các plugin native tuỳ chọn (xem [Ứng dụng điện thoại](/cli/mobile)). **Apple TV** đang ở dạng thử nghiệm: tvOS không có WebView, nên ở đó `tvs` build và chạy dự án NativeScript của ứng dụng ([`@vie-stack/nativescript`](/nativescript/), từ cùng `src/`).
 
 Nó là một **devDependency**. `tvs.config.ts` và lệnh `tvs` chạy trong Node; không phần nào của gói đi vào bundle của ứng dụng, và bước kiểm tra kích thước của stack sẽ báo lỗi nếu điều đó xảy ra.
 
@@ -20,7 +20,7 @@ Nó là một **devDependency**. `tvs.config.ts` và lệnh `tvs` chạy trong N
 ## Cài đặt
 
 ```bash
-pnpm add -D @tv-stack/cli
+pnpm add -D @vie-stack/cli
 pnpm exec tvs init      # tạo tvs.config.ts
 pnpm exec tvs doctor    # công cụ SDK nào đã có, và cách cài những cái còn thiếu
 ```
@@ -31,7 +31,7 @@ Node 22.12 trở lên. Chỉ cần cài SDK của các nền tảng bạn dùng 
 
 ```ts
 // tvs.config.ts
-import { defineConfig } from "@tv-stack/cli";
+import { defineConfig } from "@vie-stack/cli";
 
 export default defineConfig({
   id: "com.example.news",
@@ -138,7 +138,7 @@ Công cụ: webOS CLI (`npm install -g @webos-tools/cli`): `ares-install`, `ares
 
 ## Apple TV (thử nghiệm) {#tvos}
 
-tvOS **không có WebView**, nên bản build web không chạy được trên Apple TV. Thay vào đó ứng dụng chạy trong một **dự án NativeScript nhỏ nằm cạnh `src/`**, được khởi động bởi [`@tv-stack/nativescript`](/nativescript/), bản build webpack của nó biên dịch chính `src/` đó (xem [dự án](/nativescript/#project)). `tvs` chạy NativeScript CLI riêng của dự án này, trong thư mục `tvos.project` (mặc định `nativescript`):
+tvOS **không có WebView**, nên bản build web không chạy được trên Apple TV. Thay vào đó ứng dụng chạy trong một **dự án NativeScript nhỏ nằm cạnh `src/`**, được khởi động bởi [`@vie-stack/nativescript`](/nativescript/), bản build webpack của nó biên dịch chính `src/` đó (xem [dự án](/nativescript/#project)). `tvs` chạy NativeScript CLI riêng của dự án này, trong thư mục `tvos.project` (mặc định `nativescript`):
 
 ```text
 app/
@@ -165,14 +165,14 @@ Những gì chạy được và chưa, tính đến tháng 12 năm 2026:
 
 ## Ứng dụng điện thoại {#mobile}
 
-`android` và `ios` chạy cùng bản build web trong một webview **Tauri 2**. `tvs init mobile` tạo dự án cạnh `src/` từ cùng mẫu với dự án desktop, `tvs` ghi `tauri.conf.json` và `Info.ios.plist` của nó từ các phần `mobile`, `android` và `ios`, `tvs run android` hoặc `tvs run ios` mở ứng dụng trên emulator, simulator hoặc điện thoại đang cắm, nạp từ dev server, và `tvs build` tạo một APK debug, AAB và APK release, một ứng dụng cho simulator hoặc một file `.ipa` đã ký. Mọi ứng dụng điện thoại cuộn như trang web, nằm trong vùng an toàn, lấy màu thanh trạng thái từ theme, và nhận nút Back của Android như phím `Escape`. Các tính năng native (lưu vào thư viện ảnh, bảng chia sẻ, chọn file và media) là plugin tuỳ chọn của `@tv-stack/native`, trên điện thoại và máy tính. Hướng dẫn đầy đủ: [Ứng dụng điện thoại](/cli/mobile).
+`android` và `ios` chạy cùng bản build web trong một webview **Tauri 2**. `tvs init mobile` tạo dự án cạnh `src/` từ cùng mẫu với dự án desktop, `tvs` ghi `tauri.conf.json` và `Info.ios.plist` của nó từ các phần `mobile`, `android` và `ios`, `tvs run android` hoặc `tvs run ios` mở ứng dụng trên emulator, simulator hoặc điện thoại đang cắm, nạp từ dev server, và `tvs build` tạo một APK debug, AAB và APK release, một ứng dụng cho simulator hoặc một file `.ipa` đã ký. Mọi ứng dụng điện thoại cuộn như trang web, nằm trong vùng an toàn, lấy màu thanh trạng thái từ theme, và nhận nút Back của Android như phím `Escape`. Các tính năng native (lưu vào thư viện ảnh, bảng chia sẻ, chọn file và media) là plugin tuỳ chọn của `@vie-stack/native`, trên điện thoại và máy tính. Hướng dẫn đầy đủ: [Ứng dụng điện thoại](/cli/mobile).
 
 ## Nền tảng khác {#platforms}
 
-Mỗi đích là một object `Platform` trong `@tv-stack/cli/node`: các công cụ của nó (cho `tvs doctor`), `build`, `install`, `launch`, `devices`, và nó có đóng gói bản build web hay không. Các lệnh chỉ gọi interface này, nên một đích mới chỉ là thêm một object, không phải sửa các lệnh.
+Mỗi đích là một object `Platform` trong `@vie-stack/cli/node`: các công cụ của nó (cho `tvs doctor`), `build`, `install`, `launch`, `devices`, và nó có đóng gói bản build web hay không. Các lệnh chỉ gọi interface này, nên một đích mới chỉ là thêm một object, không phải sửa các lệnh.
 
 ```ts
-import { main, PLATFORMS, type Platform } from "@tv-stack/cli/node";
+import { main, PLATFORMS, type Platform } from "@vie-stack/cli/node";
 
 // name, title, usesWebBuild, tools, build, install, launch, devices
 const myTv: Platform = createMyTvPlatform();
@@ -192,4 +192,4 @@ Mọi lỗi là một `TvsError` có thông báo nói cần làm gì, kèm một
 - Chưa kiểm thử: bộ đóng gói `.ipk` có sẵn và `tvs run webos` trên TV LG, các lệnh Apple TV với Xcode, bản build desktop trên Windows và Linux, một điện thoại thật, và bản build iOS cho thiết bị.
 - Không tải lên store, không ký cho webOS (ứng dụng webOS không do lập trình viên ký), và không theo dõi file: hãy dùng dev server web khi đang phát triển.
 
-Tài liệu tham khảo đầy đủ là README của gói: https://github.com/tv-stack/stack/tree/main/packages/cli
+Tài liệu tham khảo đầy đủ là README của gói: https://github.com/vie-stack/stack/tree/main/packages/cli

@@ -4,7 +4,7 @@ description: The CSP and the config the store package needs on Samsung Tizen, LG
 order: 11
 ---
 
-The store package must ship with settings that let it reach the CDN and run `blob:` modules. They cannot be changed by a hot update. Templates are in the package's [`templates/` folder](https://github.com/tv-stack/stack/tree/main/packages/hot-update/templates).
+The store package must ship with settings that let it reach the CDN and run `blob:` modules. They cannot be changed by a hot update. Templates are in the package's [`templates/` folder](https://github.com/vie-stack/stack/tree/main/packages/hot-update/templates).
 
 ## The Content-Security-Policy
 

@@ -3,7 +3,7 @@ title: "@js-stack/player"
 description: Một API phát video nhỏ trên các trình phát nhúng chính thức của YouTube và TikTok, mỗi nhà cung cấp là phần tuỳ chọn, không giữ focus của remote TV.
 order: 4
 nav: "@js-stack/player"
-source: https://github.com/tv-stack/stack
+source: https://github.com/vie-stack/stack
 ---
 
 `@js-stack/player` phát video YouTube và TikTok trong mọi trang web qua **trình phát nhúng chính thức** của từng nền tảng: YouTube IFrame Player API và trình phát nhúng của TikTok (`tiktok.com/player/v1/<id>`) cùng API postMessage của nó. Video chạy trong iframe của chính nền tảng, theo điều khoản của họ: không tách luồng, không tải về. Nó không cần framework nào và không có dependency.
@@ -94,4 +94,4 @@ Nếu trình phát của nhà cung cấp chưa sẵn sàng sau `readyTimeout` mi
 - YouTube từ chối trang không gửi referrer (lỗi 152 và 153): ứng dụng TV đóng gói dạng file cục bộ có thể gặp `not-embeddable`; hãy thử trên thiết bị.
 - TikTok: không chỉnh được âm lượng (chỉ tắt tiếng), và trình phát nhúng không báo lỗi khi trang của nó không tải được: `readyTimeout` lo việc đó.
 
-Tài liệu đầy đủ (tuỳ chọn, mọi thành phần, lỗi) là [README](https://github.com/tv-stack/stack/blob/main/packages/player/README.md) của gói.
+Tài liệu đầy đủ (tuỳ chọn, mọi thành phần, lỗi) là [README](https://github.com/vie-stack/stack/blob/main/packages/player/README.md) của gói.

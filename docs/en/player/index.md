@@ -3,7 +3,7 @@ title: "@js-stack/player"
 description: A small video player API over the official YouTube and TikTok embed players, with opt-in providers and no focus trap for TV remotes.
 order: 4
 nav: "@js-stack/player"
-source: https://github.com/tv-stack/stack
+source: https://github.com/vie-stack/stack
 ---
 
 `@js-stack/player` plays YouTube and TikTok videos in any web page through the platforms' **official embed players**: the YouTube IFrame Player API and TikTok's embed player (`tiktok.com/player/v1/<id>`) with its postMessage API. The video plays in the platform's own iframe, under its terms: no stream extraction, no download. It needs no framework and has no dependencies.
@@ -94,4 +94,4 @@ If the provider's player is not ready within `readyTimeout` milliseconds (15000 
 - YouTube refuses pages that send no referrer (errors 152 and 153): a TV app packaged as local files may get `not-embeddable`; check on the device.
 - TikTok: no volume control (only mute), and no error from the embed when its page never loads: `readyTimeout` covers that.
 
-The full reference (options, every member, errors) is the package's [README](https://github.com/tv-stack/stack/blob/main/packages/player/README.md).
+The full reference (options, every member, errors) is the package's [README](https://github.com/vie-stack/stack/blob/main/packages/player/README.md).
