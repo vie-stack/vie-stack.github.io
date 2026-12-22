@@ -75,6 +75,7 @@ Các phần `tizen`, `webos` và `tvos` nằm ở phần của từng nền tả
 | `tvs run <nền tảng>`     | Build, cài và mở ứng dụng. `--device <tên>`, `--no-build`, `--skip-web`. Với nền tảng desktop hoặc điện thoại: ứng dụng trên dev server của web, trong một cửa sổ, trên emulator, simulator hoặc điện thoại đang cắm. |
 | `tvs devices`            | Thiết bị mà từng SDK thấy: TV Tizen, thiết bị webOS, simulator Apple TV và iOS, điện thoại và thiết bị ảo Android, máy tính này. |
 | `tvs doctor`             | Công cụ nào đã cài, thiếu hoặc hỏng, và cách cài những cái còn thiếu.                                     |
+| `tvs release`            | Hot update của ứng dụng desktop và điện thoại: bản build web, rồi bản phát hành có chữ ký của nó. `--version`, `--channel`, `--rollout`, `--kill-switch`, `--key-id`, `--skip-web`. Xem [Hot update](#hot-updates). |
 
 `tvs build` còn nhận `--skip-web` (đóng gói những gì đang có trong `web.dir`), `--profile <tên>` (Tizen) `--packager <auto|ares|builtin>` (webOS), và với điện thoại `--debug`, `--simulator` (iOS) và `--target <danh sách>`. Mã thoát là 0 khi thành công và 1 khi có lỗi.
 
@@ -166,6 +167,20 @@ Những gì chạy được và chưa, tính đến tháng 12 năm 2026:
 ## Ứng dụng điện thoại {#mobile}
 
 `android` và `ios` chạy cùng bản build web trong một webview **Tauri 2**. `tvs init mobile` tạo dự án cạnh `src/` từ cùng mẫu với dự án desktop, `tvs` ghi `tauri.conf.json` và `Info.ios.plist` của nó từ các phần `mobile`, `android` và `ios`, `tvs run android` hoặc `tvs run ios` mở ứng dụng trên emulator, simulator hoặc điện thoại đang cắm, nạp từ dev server, và `tvs build` tạo một APK debug, AAB và APK release, một ứng dụng cho simulator hoặc một file `.ipa` đã ký. Mọi ứng dụng điện thoại cuộn như trang web, nằm trong vùng an toàn, lấy màu thanh trạng thái từ theme, và nhận nút Back của Android như phím `Escape`. Các tính năng native (lưu vào thư viện ảnh, bảng chia sẻ, chọn file và media) là plugin tuỳ chọn của `@vie-stack/native`, trên điện thoại và máy tính. Hướng dẫn đầy đủ: [Ứng dụng điện thoại](/cli/mobile).
+
+## Hot update {#hot-updates}
+
+Với `hotUpdate` trong `tvs.config.ts` (`true` để dùng mặc định), ứng dụng desktop và điện thoại nhận gói web mới hơn giữa các lần phát hành lên store qua [`@js-stack/hot-update/tauri`](/hot-update/apps) (thêm `@js-stack/hot-update` vào dependency của ứng dụng). `tvs` build plugin native của nó vào cả hai dự án Tauri ở mỗi lần build và chạy: dòng của nó trong `Cargo.toml` và `src/plugins.rs`, `hot-update:default` trong `capabilities/tvs.json`, `plugins["hot-update"]` trong `tauri.conf.json`, và context của ứng dụng được truyền qua `plugins::context` trong `src/lib.rs` (`lib.rs` của một `tvs init` cũ được cập nhật; một file bạn đã sửa sẽ bị từ chối kèm nội dung cần viết).
+
+| Tùy chọn | Mặc định | Là gì |
+| --- | --- | --- |
+| `out` | `"<outDir>/updates"` | Thư mục phát hành mà `tvs release` ghi (`files/`, `versions/`, `<channel>.json`). Giữ nó giữa các lần phát hành. |
+| `app` | `id` | Id ứng dụng mà gói được ký cho (truyền cùng `app` cho `createAppUpdate` khi identifier native, `desktop.identifier` hoặc `mobile.identifier`, khác nó). |
+| `minShell` | không có | Phiên bản ứng dụng thấp nhất (`version` lúc phát hành lên store) chạy được các gói build lúc này. Tăng nó khi phía native thay đổi. |
+| `readyTimeout` | `15000` | Số mili giây một gói mới có để gọi `markReady()` trước khi bị quay lại. |
+| `maxStarts` | `2` | Số lần mở một gói mới mà không có `markReady()` trước khi lần mở sau quay lại. |
+
+`tvs release [--version <v>] [--channel <name>] [--rollout <0-100>] [--kill-switch] [--key-id <id>] [--skip-web]` chạy bản build web, rồi ghi `hotUpdate.out`: mọi file của `web.dir` theo SHA-256 trong `files/`, `versions/<version>.json` (`--version`, mặc định là `version` của cấu hình; chữ `v` của tag được bỏ), và với `--channel` là `<channel>.json` có chữ ký. Khóa bí mật lấy từ `HOT_UPDATE_PRIVATE_KEY` (PEM của nó) hoặc `HOT_UPDATE_PRIVATE_KEY_FILE`, không bao giờ từ cấu hình; id của nó từ `--key-id`, nếu không thì `HOT_UPDATE_KEY_ID`, nếu không thì `default`. Xem [Phát hành bằng tag](/hot-update/apps#releases) và [Quay lại](/hot-update/apps#rollback).
 
 ## Nền tảng khác {#platforms}
 

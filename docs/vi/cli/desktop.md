@@ -140,6 +140,10 @@ Linux desktop (linux): not ready
 
 Các plugin của `@vie-stack/native` mà `plugins` trong `tvs.config.ts` liệt kê cũng được build vào ứng dụng desktop: `photos` lưu vào thư mục Pictures hoặc Movies của người dùng, `pick` mở hộp thoại mở file của hệ thống, còn `share` không có bảng chia sẻ trên desktop (`UNSUPPORTED`). `tvs` ghi các dòng của chúng vào `Cargo.toml`, `src/plugins.rs` và `capabilities/tvs.json` ở mỗi lần build và chạy desktop. Xem [Plugin native](/cli/mobile#plugins).
 
+## Hot update {#hot-updates}
+
+Với `hotUpdate` trong `tvs.config.ts`, ứng dụng desktop nhận gói web mới hơn giữa các lần phát hành, được kiểm tra khi mở và quay lại khi gói không chạy được. Xem [Hot update](/cli/#hot-updates) và [Ứng dụng desktop và điện thoại](/hot-update/apps).
+
 ## Ký {#signing}
 
 Việc ký và notarize dùng các biến môi trường riêng của Tauri (`APPLE_SIGNING_IDENTITY` và các biến khác trong tài liệu của nó); `tvs` không bao giờ hỏi, đọc hay lưu chúng. Không có chúng thì các gói không được ký: vẫn ổn trên máy của bạn, còn người dùng tải ứng dụng về sẽ thấy cảnh báo của hệ điều hành.
@@ -160,4 +164,4 @@ pnpm exec tvs build desktop
 - Unit test chạy mọi lệnh desktop với các công cụ được giả lập: `tauri.conf.json`, các gói của từng hệ điều hành, icon, `tauri dev`, `tvs init desktop`, và các bước kiểm tra của doctor trên macOS, Windows và Linux.
 - Chạy tay trên máy Mac (Apple Silicon) với Rust 1.99 và `@tauri-apps/cli` 2.13.1: `tvs init desktop`, `tvs doctor`, `tvs build desktop` (một file `.dmg` của bench) và `tvs run desktop` (cửa sổ trên dev server của bench).
 - Chưa kiểm thử trên máy Windows và Linux: các bản build đó mới chỉ được unit test với công cụ giả lập.
-- Không build chéo, không tải lên store và không tự cập nhật. Không có `tvs install` cho desktop: hãy cài từ gói.
+- Không build chéo, không tải lên store và không tự cập nhật phần native của ứng dụng (gói web có [hot update](#hot-updates)). Không có `tvs install` cho desktop: hãy cài từ gói.

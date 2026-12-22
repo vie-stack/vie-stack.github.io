@@ -16,6 +16,7 @@ source: https://github.com/vie-stack/stack
 - **Rollback.** A new version must call `markReady()` within a time limit. If it does not, or after 2 launches in a row without it, the next launch goes back to the last good version, else to the built-in one, and that version is never taken again. See [Choosing the version at launch](/hot-update/launch).
 - **Compat.** A release that needs a newer shell, or newer shared singletons than the shell has, is not downloaded: the app reports "needs a store update" and keeps its version.
 - **Channels, staged rollout, kill switch**, all in the signed manifest. See [Channels, rollout and kill switch](/hot-update/channels).
+- **Desktop and phone apps.** `@js-stack/hot-update/tauri` updates the whole web bundle of the apps that [`tvs`](/cli/) builds for macOS, Windows, Linux, Android and iOS: checked at launch, run this launch when it arrives in time, rolled back when it does not start. See [Desktop and phone apps](/hot-update/apps).
 - **A CLI** (`hot-update`) that builds, signs and checks releases into a folder you upload to any static host, and prints the CSP the store package needs. See [Releases and the CLI](/hot-update/releases).
 
 ## What it does not update
@@ -38,6 +39,7 @@ Each optional part is its own subpath, so an app pays only for what it imports:
 | --- | --- | --- |
 | `@js-stack/hot-update` | the shell (host) | about 6.4 KB on top of the `@js-stack/micro` host |
 | `@js-stack/hot-update/js-crypto` | engines or pages without `crypto.subtle` | about 1.9 KB more |
+| `@js-stack/hot-update/tauri` | the desktop and phone apps `tvs` builds (no `@js-stack/micro`) | about 4.3 KB |
 | `@js-stack/hot-update/node` | release scripts and the `hot-update` CLI (Node) | not shipped to the browser |
 
 `pnpm size` in the repository measures the numbers above.

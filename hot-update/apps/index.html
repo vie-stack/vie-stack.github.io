@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-copy="Copy" data-copied="Copied">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop and phone apps · @js-stack/hot-update · vie-stack</title>
+<meta name="description" content="Updates of the whole web bundle of the macOS, Windows, Linux, Android and iOS apps that tvs builds, checked at launch, signed and rolled back on failure.">
+<link rel="canonical" href="https://vie-stack.github.io/hot-update/apps"><link rel="alternate" hreflang="en" href="https://vie-stack.github.io/hot-update/apps"><link rel="alternate" hreflang="vi" href="https://vie-stack.github.io/vi/hot-update/apps">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<script>(function(d){try{var v=localStorage.getItem("theme");if(v==="light"||v==="dark")d.setAttribute("data-theme",v)}catch(e){}})(document.documentElement)</script>
+<style>:root{--bg:oklch(1 0 0);--fg:oklch(0.145 0 0);--muted:oklch(0.97 0 0);--mfg:oklch(0.556 0 0);--border:oklch(0.922 0 0);--canvas:oklch(0.979 0 0);--subtle:oklch(0.45 0 0);--frame:oklch(0.145 0 0 / 0.15);--blue:oklch(0.55 0.23 262);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:oklch(0.145 0 0);--fg:oklch(0.985 0 0);--muted:oklch(0.235 0 0);--mfg:oklch(0.708 0 0);--border:oklch(1 0 0 / 0.1);--canvas:oklch(0.17 0 0);--subtle:oklch(0.72 0 0);--frame:oklch(0.985 0 0 / 0.15);--blue:oklch(0.7 0.15 255);color-scheme:dark}}
+:root[data-theme=dark]{--bg:oklch(0.145 0 0);--fg:oklch(0.985 0 0);--muted:oklch(0.235 0 0);--mfg:oklch(0.708 0 0);--border:oklch(1 0 0 / 0.1);--canvas:oklch(0.17 0 0);--subtle:oklch(0.72 0 0);--frame:oklch(0.985 0 0 / 0.15);--blue:oklch(0.7 0.15 255);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Geist Variable",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1280px;margin-inline:auto;padding-inline:1.5rem}
+.top{position:sticky;top:0;z-index:10;height:56px;background:color-mix(in oklch,var(--bg) 85%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.top-in{display:flex;align-items:center;gap:1.5rem;height:100%}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:600;letter-spacing:-.02em;text-decoration:none}
+.nav{display:flex;gap:1.25rem;font-size:14px}
+.nav a{color:var(--subtle);text-decoration:none}
+.nav a:hover,.nav a[aria-current]{color:var(--fg)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:.75rem;font-size:14px}
+.lang{color:var(--subtle);text-decoration:none}
+.lang:hover{color:var(--fg)}
+.icon{display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;border:1px solid var(--border);background:transparent;color:var(--fg);cursor:pointer}
+.icon:hover{background:var(--muted)}
+.icon[hidden]{display:none}
+.kicker{font:400 11px/1.5 "Geist Mono Variable",ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mfg)}
+.hero>.wrap,.band>.wrap{padding-block:5rem}
+.band{border-top:1px solid var(--border)}
+h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;line-height:1.02;margin:1.25rem 0}
+.lead{color:var(--subtle);font-size:1.08rem;max-width:36rem;margin:0 0 2.5rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;margin-top:1.25rem}
+.card{display:flex;flex-direction:column;gap:.85rem;border:1px solid var(--border);background:var(--bg)}
+.card p{margin:0;color:var(--subtle)}
+.stack{padding:1.5rem}
+.stack-head{display:flex;align-items:center;gap:.85rem}
+.logo{width:40px;height:40px;padding:6px;border:1px solid var(--border)}
+.logo.mono{display:grid;place-items:center;font-weight:600;text-transform:lowercase}
+.card h2,.card h3{margin:0;font-size:1.35rem;font-weight:500;letter-spacing:-.02em}
+.card h2 a,.card h3 a,.group h2 a{text-decoration:none}
+.card h2 a:hover,.card h3 a:hover,.group h2 a:hover{text-decoration:underline}
+.app{gap:0}
+.app img{display:block;width:100%;height:auto;border-bottom:1px solid var(--border)}
+.app-body{display:flex;flex-direction:column;gap:.85rem;padding:1.25rem}
+.group+.group{margin-top:3rem}
+.group h2{margin:0;font-size:1.6rem;font-weight:500;letter-spacing:-.03em}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;margin:0;padding:0}
+.tags li{padding:.15rem .5rem;border:1px solid var(--border);color:var(--mfg);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.25rem}
+.btn{display:inline-flex;align-items:center;height:2.5rem;padding-inline:1.25rem;border:1px solid var(--fg);font-size:15px;text-decoration:none}
+.btn:hover{background:var(--muted)}
+.btn.solid{background:var(--fg);color:var(--bg)}
+.foot{border-top:1px solid var(--border)}
+.foot-in{display:flex;justify-content:space-between;padding-block:2rem;font-size:14px;color:var(--subtle)}
+.foot a{text-decoration:none}
+.foot a:hover{text-decoration:underline}
+@media (max-width:767px){.wrap{padding-inline:1rem}.hero>.wrap,.band>.wrap{padding-block:3rem}.grid{grid-template-columns:minmax(0,1fr)}.nav{gap:.85rem}}
+@media (max-width:359px){.top-in{gap:.75rem}.tools{gap:.5rem}}
+.docs{display:grid;grid-template-columns:220px minmax(0,1fr) 200px;gap:2.5rem}
+.side,.toc{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 56px);overflow-x:hidden;overflow-y:auto;padding-block:2rem;scrollbar-width:thin;overflow-wrap:anywhere}
+.side ul,.toc ul,.mobile-nav ul,.mobile-toc ul{list-style:none;margin:0;padding:0}
+.side-group+.side-group{margin-top:1.5rem}
+.side-group .kicker{margin-bottom:.5rem}
+.side a,.mobile-nav a{display:block;padding:4px 0;font-size:14px;line-height:20px;color:var(--subtle);text-decoration:none}
+.side a:hover,.mobile-nav a:hover,.toc a:hover,.mobile-toc a:hover{color:var(--fg)}
+.side a[aria-current],.mobile-nav a[aria-current]{color:var(--fg);font-weight:500}
+.toc .kicker{margin-bottom:.625rem}
+.toc ul,.mobile-toc ul{border-left:1px solid var(--border)}
+.toc a,.mobile-toc a{display:block;padding:3px 0 3px 12px;font-size:13px;line-height:20px;color:var(--subtle);text-decoration:none}
+.toc .l3 a,.mobile-toc .l3 a{padding-left:24px}
+.doc{min-width:0;max-width:46rem;padding-block:2.5rem 4rem;color:var(--subtle);font-size:15px;line-height:1.65;overflow-wrap:break-word}
+.doc h1{color:var(--fg);font-size:2rem;font-weight:500;letter-spacing:-.025em;line-height:1.2;margin:.5rem 0 .75rem}
+.standfirst{font-size:1.05rem;margin:0 0 1.75rem;padding-bottom:1.75rem;border-bottom:1px solid var(--border)}
+.doc h2,.doc h3{color:var(--fg);font-weight:500;scroll-margin-top:72px}
+.doc h2{font-size:1.25rem;letter-spacing:-.01em;margin:3rem 0 .75rem}
+.doc h3{font-size:1rem;margin:2rem 0 .5rem}
+.doc .anchor{color:inherit;text-decoration:none}
+.doc .anchor:hover{text-decoration:underline;text-decoration-color:var(--border)}
+.doc strong{color:var(--fg)}
+.doc p a,.doc li a,.doc td a,.doc-foot a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px}
+.doc p a:hover,.doc li a:hover,.doc td a:hover,.doc-foot a:hover{text-decoration-color:currentColor}
+.doc code{font-family:"Geist Mono Variable",ui-monospace,"SF Mono",Menlo,monospace;font-size:.85em;padding:.15em .3em;background:var(--muted);color:var(--fg);overflow-wrap:anywhere}
+.doc ul,.doc ol{padding-left:1.25rem}
+.doc li+li{margin-top:.3rem}
+.doc li>ul,.doc li>ol{margin:.3rem 0}
+.doc pre{position:relative;margin:1.25rem 0;padding:14px 16px;border:1px solid var(--frame);background:var(--bg);color:var(--fg);font:13px/1.7 "Geist Mono Variable",ui-monospace,"SF Mono",Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
+.doc pre code{padding:0;background:none;font-size:inherit}
+.doc pre .c{color:var(--mfg)}
+.doc pre .s{color:oklch(0.5 0.13 150)}
+.doc pre .k{color:var(--blue)}
+.doc .copy{position:absolute;top:.5rem;right:.5rem;padding:.15rem .5rem;border:1px solid var(--border);background:var(--bg);color:var(--subtle);font:12px/1.5 ui-sans-serif,system-ui,sans-serif;cursor:pointer;opacity:0}
+.doc pre:hover .copy,.doc .copy:focus-visible{opacity:1}
+.table{margin:1.25rem 0}
+.doc table{width:100%;border-collapse:collapse;border:1px solid var(--border);background:var(--bg);font-size:14px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:10px 16px;border-bottom:1px solid var(--border);overflow-wrap:break-word}
+.doc td code{overflow-wrap:break-word}
+.doc th{font-size:13px;font-weight:400;color:var(--subtle)}
+.doc td{color:var(--fg)}
+.mobile-nav,.mobile-toc{display:none;margin:0 0 1.25rem;border:1px solid var(--border);background:var(--bg)}
+.mobile-nav summary,.mobile-toc summary{padding:.6rem .9rem;cursor:pointer;font-size:14px;color:var(--fg)}
+.mobile-nav nav{padding:0 .9rem .9rem}
+.mobile-toc ul{margin:0 .9rem .9rem}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:3.5rem}
+.pager a{display:flex;flex-direction:column;gap:.25rem;padding:1rem;border:1px solid var(--border);color:var(--fg);text-decoration:none;min-width:0}
+.pager a:hover{border-color:var(--frame)}
+.pager .next{text-align:right}
+.doc-foot{margin-top:2rem;font-size:13px;color:var(--mfg)}
+.figure{margin:1.5rem 0;padding:1rem;border:1px solid var(--frame);background:var(--bg);color:var(--fg);font-size:14px;line-height:1.5}
+.figure .caption{margin-top:.75rem;color:var(--mfg);font-size:13px}
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.75rem;align-items:stretch}
+.lane{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.lane-title{font:400 11px/1.5 "Geist Mono Variable",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mfg)}
+.box{padding:.6rem .75rem;border:1px solid var(--border);background:var(--canvas);min-width:0}
+.box b{display:block;font-weight:500;color:var(--fg)}
+.box span{color:var(--subtle);font-size:13px}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.25rem;color:var(--mfg);font-size:12px;text-align:center;max-width:9rem}
+.arrow::before{content:"⇄";font-size:1.25rem;color:var(--fg)}
+.arrow.right::before{content:"→"}
+.arrow.left::before{content:"←"}
+.doc .steps,.steps{list-style:none;margin:0;padding:0;counter-reset:step;display:grid;gap:.5rem}
+.steps li{counter-increment:step;display:grid;grid-template-columns:1.75rem minmax(0,1fr);gap:.6rem;align-items:start;margin:0}
+.steps li::before{content:counter(step);display:grid;place-items:center;width:1.75rem;height:1.75rem;border:1px solid var(--frame);font:12px/1 "Geist Mono Variable",ui-monospace,monospace;color:var(--fg)}
+.steps li .box{margin:0}
+.steps .group-title{grid-column:1/-1;margin-top:.5rem}
+.steps .group-title::before{display:none}
+@media (max-width:1100px){.docs{grid-template-columns:200px minmax(0,1fr)}.toc{display:none}.mobile-toc{display:block}}
+@media (max-width:800px){.docs{grid-template-columns:minmax(0,1fr);gap:0}.side{display:none}.mobile-nav{display:block}.doc{padding-top:1.5rem}.lanes{grid-template-columns:minmax(0,1fr)}.arrow{max-width:none;flex-direction:row}.arrow::before{content:"⇅"}.arrow.right::before,.arrow.left::before{content:"↓"}}
+@media (max-width:640px){.doc pre{font-size:12px;padding:12px}.doc table,.doc thead,.doc tbody,.doc tr,.doc th,.doc td{display:block}.doc thead{display:none}.doc tr{border-bottom:1px solid var(--border)}.doc tr:last-child{border-bottom:0}.doc td{border-bottom:0;padding:4px 12px}.doc td:first-child{padding-top:10px}.doc td:last-child{padding-bottom:10px}.doc td::before{content:attr(data-label);display:block;font-size:12px;color:var(--mfg)}.doc td[data-label=""]::before{display:none}.pager{grid-template-columns:minmax(0,1fr)}.pager .next{text-align:left}.foot-in{flex-wrap:wrap;gap:.5rem}}</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+<a class="brand" href="/"><img src="/favicon.svg" alt="" width="22" height="22">vie-stack</a>
+<nav class="nav" aria-label="Site"><a href="/">Stacks</a><a href="/apps">Apps</a></nav>
+<div class="tools">
+<a class="lang" href="/vi/hot-update/apps" hreflang="vi" lang="vi">Tiếng Việt</a>
+<button id="theme" class="icon" type="button" aria-label="Switch between light and dark" title="Switch between light and dark" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+</div>
+</div></header>
+<main><div class="wrap docs">
+<aside class="side" aria-label="Pages"><nav><div class="side-group"><div class="kicker">@js-stack/micro</div><ul><li><a href="/micro/">Overview</a></li><li><a href="/micro/install">Install</a></li><li><a href="/micro/host">Host</a></li><li><a href="/micro/mini-app">Mini app</a></li><li><a href="/micro/build-preset">Build preset</a></li><li><a href="/micro/plugin-hooks">Plugin hooks</a></li><li><a href="/micro/compat">Compat rules</a></li><li><a href="/micro/errors">Errors</a></li><li><a href="/micro/old-engines">Running on TVs and old engines</a></li><li><a href="/micro/limits">Limits</a></li></ul></div><div class="side-group"><div class="kicker">@js-stack/hot-update</div><ul><li><a href="/hot-update/">Overview</a></li><li><a href="/hot-update/how-it-works">How it fits together</a></li><li><a href="/hot-update/shell">Shell</a></li><li><a href="/hot-update/mini-app-build">Mini app build</a></li><li><a href="/hot-update/releases">Releases and the CLI</a></li><li><a href="/hot-update/keys">Keys and rotation</a></li><li><a href="/hot-update/channels">Channels, rollout and kill switch</a></li><li><a href="/hot-update/launch">Choosing the version at launch</a></li><li><a href="/hot-update/verification">How every chunk is verified</a></li><li><a href="/hot-update/signatures">Signatures and hashes</a></li><li><a href="/hot-update/storage">Storage</a></li><li><a href="/hot-update/platforms">Platforms</a></li><li><a href="/hot-update/store-policies">Store policies</a></li><li><a href="/hot-update/old-engines">Old TV engines</a></li><li><a href="/hot-update/statuses">Statuses and errors</a></li><li><a href="/hot-update/limits">Limits</a></li><li><a href="/hot-update/apps" aria-current="page">Desktop and phone apps</a></li></ul></div><div class="side-group"><div class="kicker">@js-stack/api</div><ul><li><a href="/api/">Overview</a></li><li><a href="/api/requests">Requests</a></li><li><a href="/api/clients">Clients</a></li><li><a href="/api/errors">Errors</a></li><li><a href="/api/auth">Auth</a></li><li><a href="/api/solid">Solid</a></li><li><a href="/api/runtimes">Runtimes</a></li><li><a href="/api/limits">Limits</a></li></ul></div><div class="side-group"><div class="kicker">@js-stack/player</div><ul><li><a href="/player/">Overview</a></li><li><a href="/player/streams">Streams</a></li><li><a href="/player/ads">Ads</a></li></ul></div><div class="side-group"><div class="kicker">@vie-stack/nativescript</div><ul><li><a href="/nativescript/">Overview</a></li></ul></div><div class="side-group"><div class="kicker">@vie-stack/cli</div><ul><li><a href="/cli/">Overview</a></li><li><a href="/cli/desktop">Desktop apps</a></li><li><a href="/cli/mobile">Phone apps</a></li></ul></div></nav></aside>
+<article class="doc">
+<details class="mobile-nav"><summary>Pages</summary><nav><div class="side-group"><div class="kicker">@js-stack/micro</div><ul><li><a href="/micro/">Overview</a></li><li><a href="/micro/install">Install</a></li><li><a href="/micro/host">Host</a></li><li><a href="/micro/mini-app">Mini app</a></li><li><a href="/micro/build-preset">Build preset</a></li><li><a href="/micro/plugin-hooks">Plugin hooks</a></li><li><a href="/micro/compat">Compat rules</a></li><li><a href="/micro/errors">Errors</a></li><li><a href="/micro/old-engines">Running on TVs and old engines</a></li><li><a href="/micro/limits">Limits</a></li></ul></div><div class="side-group"><div class="kicker">@js-stack/hot-update</div><ul><li><a href="/hot-update/">Overview</a></li><li><a href="/hot-update/how-it-works">How it fits together</a></li><li><a href="/hot-update/shell">Shell</a></li><li><a href="/hot-update/mini-app-build">Mini app build</a></li><li><a href="/hot-update/releases">Releases and the CLI</a></li><li><a href="/hot-update/keys">Keys and rotation</a></li><li><a href="/hot-update/channels">Channels, rollout and kill switch</a></li><li><a href="/hot-update/launch">Choosing the version at launch</a></li><li><a href="/hot-update/verification">How every chunk is verified</a></li><li><a href="/hot-update/signatures">Signatures and hashes</a></li><li><a href="/hot-update/storage">Storage</a></li><li><a href="/hot-update/platforms">Platforms</a></li><li><a href="/hot-update/store-policies">Store policies</a></li><li><a href="/hot-update/old-engines">Old TV engines</a></li><li><a href="/hot-update/statuses">Statuses and errors</a></li><li><a href="/hot-update/limits">Limits</a></li><li><a href="/hot-update/apps" aria-current="page">Desktop and phone apps</a></li></ul></div><div class="side-group"><div class="kicker">@js-stack/api</div><ul><li><a href="/api/">Overview</a></li><li><a href="/api/requests">Requests</a></li><li><a href="/api/clients">Clients</a></li><li><a href="/api/errors">Errors</a></li><li><a href="/api/auth">Auth</a></li><li><a href="/api/solid">Solid</a></li><li><a href="/api/runtimes">Runtimes</a></li><li><a href="/api/limits">Limits</a></li></ul></div><div class="side-group"><div class="kicker">@js-stack/player</div><ul><li><a href="/player/">Overview</a></li><li><a href="/player/streams">Streams</a></li><li><a href="/player/ads">Ads</a></li></ul></div><div class="side-group"><div class="kicker">@vie-stack/nativescript</div><ul><li><a href="/nativescript/">Overview</a></li></ul></div><div class="side-group"><div class="kicker">@vie-stack/cli</div><ul><li><a href="/cli/">Overview</a></li><li><a href="/cli/desktop">Desktop apps</a></li><li><a href="/cli/mobile">Phone apps</a></li></ul></div></nav></details>
+<div class="kicker">@js-stack/hot-update</div>
+<h1>Desktop and phone apps</h1>
+<p class="standfirst">Updates of the whole web bundle of the macOS, Windows, Linux, Android and iOS apps that tvs builds, checked at launch, signed and rolled back on failure.</p>
+<details class="mobile-toc"><summary>On this page</summary><ul><li class="l2"><a href="#launch">How a launch runs</a></li><li class="l2"><a href="#setup">Set it up</a></li><li class="l2"><a href="#releases">Releases by tag</a></li><li class="l2"><a href="#rollback">Rollback</a></li><li class="l2"><a href="#store-update">What needs a store update</a></li><li class="l2"><a href="#platforms">How it fits each platform</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#statuses">Statuses</a></li><li class="l2"><a href="#limits">Tested, and limits</a></li></ul></details>
+<p><code>@js-stack/hot-update/tauri</code> updates the <strong>whole web bundle</strong> of an app that <a href="/cli/"><code>tvs</code></a> builds for macOS, Windows, Linux, Android and iOS (Tauri 2), between store releases. The mini apps of a TV app use the <a href="/hot-update/shell">shell</a> instead; both share the keys, the signatures, the channels, the rollout and the kill switch.</p>
+<p>It is opt-in: <code>hotUpdate</code> in <code>tvs.config.ts</code> adds a small native plugin to the app, and the page imports <code>@js-stack/hot-update/tauri</code> (about 4.3 KB min+gzip). An app without them has none of its code.</p>
+<h2 id="launch"><a class="anchor" href="#launch">How a launch runs</a></h2>
+<ol class="steps">
+<li><strong>The check comes first.</strong> Before the app starts, <code>boot()</code> reads the channel's signed manifest (<code>&lt;url&gt;&lt;channel&gt;.json</code>), checks its signature and decides what to run.</li>
+<li><strong>A new bundle runs this launch.</strong> When the channel names another version, its files are downloaded, each one checked against its size and SHA-256, and written to the app's data folder. The page then reloads on the new bundle before the app has drawn anything. All of it within <code>bootTimeout</code> (default 5 s).</li>
+<li><strong>Slow network: the next launch.</strong> A check or download that takes longer goes on in the background while the app starts on the bundle it has; the new one runs from the next launch (or at <code>applyNow()</code>).</li>
+<li><strong>Offline.</strong> The check fails at once and the app starts on the newest bundle it kept, else on the one built into it.</li>
+<li><strong>The new bundle proves it starts.</strong> It calls <code>markReady()</code> once it has drawn. Without it within <code>readyTimeout</code> (15 s), or after <code>maxStarts</code> (2) launches without it, the native side marks it bad and goes back to the previous bundle, else the built-in one. A bundle marked bad is never taken again on that device.</li>
+</ol>
+<p>Which version runs: the one the channel names, newer or older than the running one (a rollback), but never older than the bundle built into the app (a store update is never undone), never one that needs a newer app than it is (<code>minShell</code>), never one that failed on this device, and only within the rollout percent. The kill switch goes back to the built-in bundle. A manifest with a lower <code>seq</code> than one seen before is refused (<code>STALE</code>). A store update of the app drops every downloaded bundle: the built-in one of the new app runs, and the next check takes a newer bundle only if the channel has one.</p>
+<h2 id="setup"><a class="anchor" href="#setup">Set it up</a></h2>
+<ol><li>Add the package and turn it on in <code>tvs.config.ts</code>:<pre data-lang="bash"><code>pnpm add @js-stack/hot-update</code></pre>
+<pre data-lang="ts"><code><span class="k">export</span> <span class="k">default</span> defineConfig({
+  <span class="c">// ...</span>
+  hotUpdate: { minShell: <span class="s">&quot;1.0.0&quot;</span> },
+});</code></pre>
+<p><code>tvs</code> then builds the plugin into the desktop and phone projects on every build and run. See <a href="/cli/#hot-updates">Hot updates in tvs</a> for the options.</p>
+</li></ol>
+<ol><li>Make a key once (see <a href="/hot-update/keys">Keys and rotation</a>): the private key goes to your CI as a secret, the public key into the app's build.<pre data-lang="bash"><code>pnpm exec hot-update keygen --out ~/keys
+HOT_UPDATE_PRIVATE_KEY=<span class="s">&quot;$(cat ~/keys/default.private.pem)&quot;</span> pnpm exec hot-update public-key</code></pre>
+</li></ol>
+<ol><li>Call <code>boot()</code> first in the app's entry, and <code>markReady()</code> after the first frame:<pre data-lang="ts"><code><span class="k">import</span> { createAppUpdate, isTauri } <span class="k">from</span> <span class="s">&quot;@js-stack/hot-update/tauri&quot;</span>;
+
+<span class="k">const</span> updates = isTauri()
+  ? createAppUpdate({
+      url: <span class="s">&quot;https://cdn.example.com/updates/&quot;</span>,
+      channel: <span class="s">&quot;production&quot;</span>,
+      publicKeys: { <span class="k">default</span>: { kty: <span class="s">&quot;EC&quot;</span>, crv: <span class="s">&quot;P-256&quot;</span>, x: <span class="s">&quot;...&quot;</span>, y: <span class="s">&quot;...&quot;</span> } },
+    })
+  : <span class="k">undefined</span>;
+<span class="k">await</span> updates?.boot(); <span class="c">// may reload the page on a new bundle: then it never resolves</span>
+startTheApp();
+onFirstFrame(() =&gt; updates?.markReady());</code></pre>
+<p>Import it only in the desktop and phone apps (a dynamic <code>import()</code> behind <code>isTauri()</code> or <code>&quot;__TAURI_INTERNALS__&quot; in window</code>), so the web build and the TV packages carry none of it.</p>
+</li></ol>
+<h2 id="releases"><a class="anchor" href="#releases">Releases by tag</a></h2>
+<p>A release is a git tag. On a tag <code>v1.4.2</code>, CI builds the web app at that commit and signs it:</p>
+<pre data-lang="bash"><code>HOT_UPDATE_PRIVATE_KEY=... pnpm exec tvs release --version v1.4.2 --channel production</code></pre>
+<p><code>tvs release</code> runs the web build (not with <code>--skip-web</code>), then writes the release folder (<code>hotUpdate.out</code>, default <code>&lt;outDir&gt;/updates</code>):</p>
+<div class="table"><table><thead><tr><th>Path</th><th>What</th></tr></thead><tbody><tr><td data-label="Path"><code>files/&lt;sha256&gt;.&lt;ext&gt;</code></td><td data-label="What">every file of the web build, by its SHA-256 (source maps and dotfiles left out)</td></tr><tr><td data-label="Path"><code>versions/1.4.2.json</code></td><td data-label="What">the bundle: its version, entry page, <code>minShell</code> and files</td></tr><tr><td data-label="Path"><code>production.json</code></td><td data-label="What">the one JSON per channel the apps read, signed, naming 1.4.2</td></tr></tbody></table></div>
+<p>Publish the folder as it is on a static host, next to the web build, <strong>keeping its old files</strong>: an app on an older version and a rollback need them. <code>hot-update build-app</code> does the same as <code>tvs release</code> without <code>tvs</code>. Use one channel per audience: a <code>test</code> channel that only test builds follow keeps a test release away from users.</p>
+<p>The host must send CORS headers that allow the app's origin (<code>*</code> is simplest; the files are public and signed). An app with a Content-Security-Policy needs the host in <code>connect-src</code>. Nothing of a bundle is loaded by the webview from the host: the page reads each file, checks it, and hands it to the native side, which serves it.</p>
+<h2 id="rollback"><a class="anchor" href="#rollback">Rollback</a></h2>
+<ul><li><strong>By the publisher:</strong> sign the channel again for a version published before. Its <code>seq</code> is higher, so the apps take it; an app that still keeps that bundle (the one before its current one) goes back to it with no download, others download it again:<pre data-lang="bash"><code>HOT_UPDATE_PRIVATE_KEY=... pnpm exec hot-update publish --out dist-tv/updates --channel production --version 1.4.1</code></pre>
+</li></ul>
+<ul><li><strong>On the device:</strong> a bundle that does not call <code>markReady()</code> in time is rolled back by the native side, which works even when the page's scripts do not. <code>launch().rolledBack</code> says from which version and why (<code>not-ready</code>, <code>failed-starts</code>, <code>missing</code>, <code>native-changed</code>).</li><li><strong>Kill switch:</strong> <code>--kill-switch</code> on a release sends every app back to its built-in bundle until a release without it.</li></ul>
+<h2 id="store-update"><a class="anchor" href="#store-update">What needs a store update</a></h2>
+<p>A hot update changes the web bundle only. The native side (Rust, plugins, permissions, <code>tauri.conf.json</code>, the app's icons and name) changes only with a store release. A bundle that needs a newer native side sets <code>minShell</code> (<code>hotUpdate.minShell</code> in <code>tvs.config.ts</code>) to the first app version that has it; older apps report <code>needs-store-update</code> and keep their bundle.</p>
+<h2 id="platforms"><a class="anchor" href="#platforms">How it fits each platform</a></h2>
+<ul><li><strong>Same origin.</strong> The plugin serves the files of the active bundle at the app's own origin (<code>tauri://localhost</code> on macOS, iOS and Linux, <code>http://tauri.localhost</code> on Windows and Android) in place of the built-in ones, before any script runs. Routes, storage, cookies, IPC and workers work as before, and the app's CSP does not change.</li><li><strong>Stored on disk, not in IndexedDB.</strong> The copy is a folder of the app's data (<code>&lt;app data&gt;/hot-update/bundles/&lt;version&gt;/</code>, the choice in <code>boot.json</code>): on Windows <code>%APPDATA%\&lt;identifier&gt;\hot-update\</code>, on macOS <code>~/Library/Application Support/&lt;identifier&gt;/hot-update/</code>, on Android and iOS the app's private storage. IndexedDB would leave nothing for the native side to serve before the page runs.</li><li><strong>No remote scripts.</strong> The webview never loads code from the host, so no store rule on downloaded code is met by a remote <code>&lt;script&gt;</code>; check the <a href="/hot-update/store-policies">store policies</a> anyway.</li><li><strong>TV apps</strong> keep the mini app flow: a new version runs from the next launch (see <a href="/hot-update/launch">Choosing the version at launch</a>).</li></ul>
+<h2 id="options"><a class="anchor" href="#options">Options</a></h2>
+<div class="table"><table><thead><tr><th>Option</th><th>Default</th><th>What</th></tr></thead><tbody><tr><td data-label="Option"><code>url</code></td><td data-label="Default">required</td><td data-label="What">The release folder: <code>&lt;url&gt;&lt;channel&gt;.json</code>, <code>&lt;url&gt;files/...</code>.</td></tr><tr><td data-label="Option"><code>channel</code></td><td data-label="Default"><code>&quot;production&quot;</code></td><td data-label="What">The channel to follow.</td></tr><tr><td data-label="Option"><code>publicKeys</code></td><td data-label="Default">required</td><td data-label="What">The public keys by key id.</td></tr><tr><td data-label="Option"><code>bootTimeout</code></td><td data-label="Default"><code>5000</code></td><td data-label="What">How long <code>boot()</code> waits for a new bundle before the app starts.</td></tr><tr><td data-label="Option"><code>apply</code></td><td data-label="Default"><code>&quot;next-launch&quot;</code></td><td data-label="What">What a later <code>check()</code> does with a new bundle: keep it for the next launch, or <code>&quot;now&quot;</code> (reload at once).</td></tr><tr><td data-label="Option"><code>app</code></td><td data-label="Default">the native identifier</td><td data-label="What">The app id the bundles are signed for; pass <code>tvs</code>'s <code>hotUpdate.app</code> (else its <code>id</code>) when they differ.</td></tr><tr><td data-label="Option"><code>deviceId</code></td><td data-label="Default">random, kept</td><td data-label="What">The id for staged rollouts.</td></tr><tr><td data-label="Option"><code>crypto</code></td><td data-label="Default"><code>crypto.subtle</code></td><td data-label="What">The crypto to verify with.</td></tr><tr><td data-label="Option"><code>read</code></td><td data-label="Default"><code>fetch</code>, <code>no-cache</code></td><td data-label="What">Reads a URL's bytes.</td></tr><tr><td data-label="Option"><code>onStatus</code></td><td data-label="Default">none</td><td data-label="What">Called with every status change.</td></tr></tbody></table></div>
+<p>The object has <code>boot()</code>, <code>check()</code>, <code>markReady()</code>, <code>applyNow()</code>, <code>status()</code> and <code>launch()</code> (the version running, <code>&quot;builtin&quot;</code> or <code>&quot;stored&quot;</code>, the native version, and <code>rolledBack</code> when the native side rolled back).</p>
+<h2 id="statuses"><a class="anchor" href="#statuses">Statuses</a></h2>
+<p><code>idle</code>, <code>checking</code>, <code>downloading</code>, <code>up-to-date</code>, <code>ready</code> (stored, runs from the next launch), <code>applying</code> (the page reloads on it), <code>needs-store-update</code>, <code>not-in-rollout</code>, <code>rejected</code> (failed on this device before), <code>killed</code>, <code>error</code> with a <code>HotUpdateError</code> (<code>BAD_MANIFEST</code>, <code>BAD_SIGNATURE</code>, <code>STALE</code>, <code>BAD_FILE</code>, <code>DOWNLOAD_FAILED</code>, <code>NO_CRYPTO</code>, <code>STORE_FAILED</code>; see <a href="/hot-update/statuses">Statuses and errors</a>).</p>
+<h2 id="limits"><a class="anchor" href="#limits">Tested, and limits</a></h2>
+<ul><li>Unit tests run the launch choice, the manifest checks, the release folder and its rollback, and <code>createAppUpdate</code> against a fake native side and host: a new bundle at launch, a slow one kept for the next launch, a file that does not match its hash, a bundle that needs a newer app, the built-in bundle and the kill switch, a replayed manifest, a rollback by the native side. The plugin's launch choice and rollback have Rust unit tests.</li><li>The stack repository's CI builds the renderer bench's Android and iOS apps with the plugin in.</li><li>A bundle is downloaded whole: files already on the device are not reused across versions. After <code>markReady()</code> an app keeps the running bundle, the one before it and one waiting for the next launch, and deletes the others; a store update deletes them all.</li></ul>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="/hot-update/limits"><span class="kicker">Previous</span><span>Limits</span></a><a class="next" href="/api/"><span class="kicker">Next</span><span>@js-stack/api</span></a></nav>
+<p class="doc-foot"><a href="https://github.com/vie-stack/vie-stack.github.io/blob/main/docs/en/hot-update/apps.md">Edit this page</a> · <a href="https://github.com/vie-stack/stack">Source</a></p>
+</article>
+<aside class="toc" aria-label="On this page"><div class="kicker">On this page</div><ul><li class="l2"><a href="#launch">How a launch runs</a></li><li class="l2"><a href="#setup">Set it up</a></li><li class="l2"><a href="#releases">Releases by tag</a></li><li class="l2"><a href="#rollback">Rollback</a></li><li class="l2"><a href="#store-update">What needs a store update</a></li><li class="l2"><a href="#platforms">How it fits each platform</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#statuses">Statuses</a></li><li class="l2"><a href="#limits">Tested, and limits</a></li></ul></aside>
+</div></main>
+<footer class="foot"><div class="wrap foot-in"><span>vie-stack</span><a href="https://github.com/vie-stack">github.com/vie-stack</a></div></footer>
+<script>(function(d){var b=document.getElementById("theme");if(!b)return;b.hidden=false;b.addEventListener("click",function(){var c=d.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=c==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}})})(document.documentElement)</script>
+<script>(function(){var t=document.documentElement.getAttribute("data-copy")||"Copy",d=document.documentElement.getAttribute("data-copied")||"Copied";document.querySelectorAll(".doc pre").forEach(function(p){var b=document.createElement("button");b.type="button";b.className="copy";b.textContent=t;b.addEventListener("click",function(){var c=p.querySelector("code").textContent;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){b.textContent=d;setTimeout(function(){b.textContent=t},1500)},function(){})});p.appendChild(b)})})()</script></body>
+</html>

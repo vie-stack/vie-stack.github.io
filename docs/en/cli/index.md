@@ -75,6 +75,7 @@ The `tizen`, `webos` and `tvos` sections are in the platform sections below; `de
 | `tvs run <platform>`             | Builds, installs and starts the app. `--device <name>`, `--no-build`, `--skip-web`. On a desktop or phone platform: the app on the web dev server, in a window, on an emulator, a simulator or a connected phone. |
 | `tvs devices`                    | The devices each SDK sees: Tizen TVs, webOS devices, Apple TV and iOS simulators, Android phones and virtual devices, this computer. |
 | `tvs doctor`                     | Which tools are installed, missing or broken, and how to get the missing ones.                             |
+| `tvs release`                    | Hot updates of the desktop and phone apps: the web build, then its signed release. `--version`, `--channel`, `--rollout`, `--kill-switch`, `--key-id`, `--skip-web`. See [Hot updates](#hot-updates). |
 
 `tvs build` also takes `--skip-web` (package what `web.dir` holds), `--profile <name>` (Tizen) and `--packager <auto|ares|builtin>` (webOS), and for phones `--debug`, `--simulator` (iOS) and `--target <list>`. The exit code is 0 on success and 1 on an error.
 
@@ -166,6 +167,20 @@ What works and what does not, as of December 2026:
 ## Phone apps {#mobile}
 
 `android` and `ios` run the same web build in a **Tauri 2** webview. `tvs init mobile` writes the project beside `src/` from the same template as the desktop one, `tvs` writes its `tauri.conf.json` and `Info.ios.plist` from the `mobile`, `android` and `ios` sections, `tvs run android` or `tvs run ios` opens the app on an emulator, a simulator or a connected phone on the dev server, and `tvs build` makes a debug APK, a release AAB and APK, a simulator app or a signed `.ipa`. Every phone app scrolls like a web page, stays inside the safe areas, takes its status bar color from the theme, and gets Android's Back button as an `Escape` key. Native features (save to the photo library, the share sheet, file and media pickers) are opt-in plugins of `@vie-stack/native`, on phones and desktops. The whole guide: [Phone apps](/cli/mobile).
+
+## Hot updates {#hot-updates}
+
+With `hotUpdate` in `tvs.config.ts` (`true` for the defaults), the desktop and phone apps take newer web bundles between store releases through [`@js-stack/hot-update/tauri`](/hot-update/apps) (add `@js-stack/hot-update` to the app's dependencies). `tvs` builds its native plugin into both Tauri projects on every build and run: its line in `Cargo.toml` and `src/plugins.rs`, `hot-update:default` in `capabilities/tvs.json`, `plugins["hot-update"]` in `tauri.conf.json`, and the app's context passed through `plugins::context` in `src/lib.rs` (a `lib.rs` of an older `tvs init` is updated; one you changed is refused with what to write).
+
+| Option | Default | What it is |
+| --- | --- | --- |
+| `out` | `"<outDir>/updates"` | The release folder `tvs release` writes (`files/`, `versions/`, `<channel>.json`). Keep it between releases. |
+| `app` | `id` | The app id the bundles are signed for (pass the same `app` to `createAppUpdate` when the native identifier, `desktop.identifier` or `mobile.identifier`, differs). |
+| `minShell` | none | The lowest app version (`version` at a store release) that runs the bundles built now. Raise it when the native side changes. |
+| `readyTimeout` | `15000` | Milliseconds a new bundle has to call `markReady()` before it is rolled back. |
+| `maxStarts` | `2` | Launches of a new bundle without `markReady()` before the next launch rolls it back. |
+
+`tvs release [--version <v>] [--channel <name>] [--rollout <0-100>] [--kill-switch] [--key-id <id>] [--skip-web]` runs the web build, then writes `hotUpdate.out`: every file of `web.dir` by its SHA-256 in `files/`, `versions/<version>.json` (`--version`, default the config's `version`; a tag's `v` is dropped), and with `--channel` the signed `<channel>.json`. The private key comes from `HOT_UPDATE_PRIVATE_KEY` (its PEM) or `HOT_UPDATE_PRIVATE_KEY_FILE`, never from the config; its id from `--key-id`, else `HOT_UPDATE_KEY_ID`, else `default`. See [Releases by tag](/hot-update/apps#releases) and [Rollback](/hot-update/apps#rollback).
 
 ## Another platform {#platforms}
 

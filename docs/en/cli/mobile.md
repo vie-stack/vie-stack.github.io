@@ -219,6 +219,10 @@ if (isNativeApp()) {
 
 The full reference is the package README: https://github.com/vie-stack/stack/tree/main/packages/native
 
+## Hot updates {#hot-updates}
+
+With `hotUpdate` in `tvs.config.ts`, the phone apps take newer web bundles between store releases, checked at launch and rolled back when one does not start; the native side (Rust, Kotlin, Swift, permissions) changes only with a store release. See [Hot updates](/cli/#hot-updates) and [Desktop and phone apps](/hot-update/apps).
+
 ## The example {#example}
 
 `examples/renderer-bench/mobile/` in the stack repository is the renderer bench as a phone app: its unchanged `src/` in landscape, with the three plugins built in. The bench's pages call `preventDefault()` on the Back keys they handle, so Android's Back button goes from a bench page to the launcher, and closes the app from there.

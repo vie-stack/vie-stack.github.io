@@ -140,6 +140,10 @@ Linux desktop (linux): not ready
 
 The plugins of `@vie-stack/native` that `plugins` in `tvs.config.ts` lists are built into the desktop apps too: `photos` saves to the user's Pictures or Movies folder, `pick` opens the system's open dialog, and `share` has no desktop sheet (`UNSUPPORTED`). `tvs` writes their lines in `Cargo.toml`, `src/plugins.rs` and `capabilities/tvs.json` on every desktop build and run. See [Native plugins](/cli/mobile#plugins).
 
+## Hot updates {#hot-updates}
+
+With `hotUpdate` in `tvs.config.ts`, the desktop apps take newer web bundles between releases, checked at launch and rolled back when one does not start. See [Hot updates](/cli/#hot-updates) and [Desktop and phone apps](/hot-update/apps).
+
 ## Signing {#signing}
 
 Signing and notarizing use Tauri's own environment variables (`APPLE_SIGNING_IDENTITY` and the others it documents); `tvs` never asks for, reads or stores them. Without them the packages are unsigned: fine on your own machine, while users of a downloaded app see the OS's warning.
@@ -160,4 +164,4 @@ pnpm exec tvs build desktop
 - Unit tests run every desktop command with the tools mocked: `tauri.conf.json`, the packages of each OS, the icons, `tauri dev`, `tvs init desktop`, and the doctor's checks on macOS, Windows and Linux.
 - By hand on a Mac (Apple Silicon) with Rust 1.99 and `@tauri-apps/cli` 2.13.1: `tvs init desktop`, `tvs doctor`, `tvs build desktop` (a `.dmg` of the bench) and `tvs run desktop` (the window on the bench's dev server).
 - Not tested yet on Windows and Linux machines: those builds are covered by the mocked tests only.
-- No cross-building, no store upload and no auto-updater. `tvs install` is not offered for desktops: install from the package.
+- No cross-building, no store upload and no updater of the native app (the web bundle has [hot updates](#hot-updates)). `tvs install` is not offered for desktops: install from the package.
