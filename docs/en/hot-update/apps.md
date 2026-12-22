@@ -101,9 +101,41 @@ A hot update changes the web bundle only. The native side (Rust, plugins, permis
 ## How it fits each platform {#platforms}
 
 - **Same origin.** The plugin serves the files of the active bundle at the app's own origin (`tauri://localhost` on macOS, iOS and Linux, `http://tauri.localhost` on Windows and Android) in place of the built-in ones, before any script runs. Routes, storage, cookies, IPC and workers work as before, and the app's CSP does not change.
-- **Stored on disk, not in IndexedDB.** The copy is a folder of the app's data (`<app data>/hot-update/bundles/<version>/`, the choice in `boot.json`): on Windows `%APPDATA%\<identifier>\hot-update\`, on macOS `~/Library/Application Support/<identifier>/hot-update/`, on Android and iOS the app's private storage. IndexedDB would leave nothing for the native side to serve before the page runs.
+- **Stored on disk first.** The copy is a folder of the app's data (`<app data>/hot-update/bundles/<version>/`, the choice in `boot.json`): on Windows `%APPDATA%\<identifier>\hot-update\`, on macOS `~/Library/Application Support/<identifier>/hot-update/`, on Android and iOS the app's private storage. When that folder cannot be used, IndexedDB can keep the bundle instead (see [IndexedDB as a fallback](#indexeddb)).
 - **No remote scripts.** The webview never loads code from the host, so no store rule on downloaded code is met by a remote `<script>`; check the [store policies](/hot-update/store-policies) anyway.
 - **TV apps** keep the mini app flow: a new version runs from the next launch (see [Choosing the version at launch](/hot-update/launch)).
+
+## IndexedDB as a fallback {#indexeddb}
+
+`@js-stack/hot-update/app-indexeddb` is an opt-in second store. The app data folder comes first. IndexedDB keeps a bundle when that folder cannot: the plugin is missing or fails, the disk is full, or a write fails. It is also the whole store of a target without the native piece.
+
+```ts
+import { createAppUpdate } from "@js-stack/hot-update/tauri";
+import { appIndexedDb } from "@js-stack/hot-update/app-indexeddb";
+
+const updates = createAppUpdate({
+  url: "https://cdn.example.com/updates/",
+  publicKeys: { default: { kty: "EC", crv: "P-256", x: "...", y: "..." } },
+  // version: the version of the bundle built into the app
+  native: appIndexedDb({ app: "com.example.app", version: "1.4.0" }),
+});
+```
+
+- **When it switches.** IndexedDB is used when the native side's state cannot be read (it is then the only store for that launch), or when a bundle's files or its commit fail there: the bytes, already verified, are written to IndexedDB instead. It stays in use while it holds the bundle that runs or the next one.
+- **How a stored bundle runs.** The native side cannot serve it, so the built-in page opens first and `boot()` puts the stored bundle in its place. Every file becomes a `blob:` URL, rewritten at the links the CLI recorded (as a mini app's chunks are), and the bundle's entry page replaces the document. Its own `boot()` then resolves in the same page.
+- **Which bundles can.** Only a bundle built with every link recorded: `hot-update build-app` and `tvs release` record the links of its `.js`, `.mjs` and `.css` files and set `blob: true` in the signed bundle. A computed `import()`, an absolute URL, or a style sheet a script names by its path (Vite's preload helper adds a lazy chunk's CSS that way: set `build.cssCodeSplit: false`) is a warning there, and such a bundle is only ever kept in the app data folder. Other files the code names by a path in a string (a `fetch`, an image `src` set at run time) load from the app as installed.
+- **The same rules.** The signature and every SHA-256 are checked before anything is kept. The launch choice, the trial, `markReady()`, `readyTimeout`, `maxStarts`, `minShell`, never going below the built-in version, failed bundles marked bad, and a store update dropping every stored bundle all work as they do on the native side. The page's own timer does the native watchdog's job.
+- **CSP.** An app with a Content-Security-Policy needs `blob:` in `script-src`, and in `style-src` and `img-src` (or `default-src`). Nothing more.
+- **Size.** About 3.4 KB gzipped on top of `./tauri`. An app that does not import it pays nothing for it.
+
+| Option | Default | What |
+| --- | --- | --- |
+| `app` | required | The app id the bundles are signed for. |
+| `version` | required | The built-in bundle's version (the native one is used when the plugin answers). |
+| `native` | `tauriBridge()` | The native side tried first; `null` for IndexedDB only. |
+| `readyTimeout` | `15000` | Milliseconds a new bundle has to call `markReady()`. |
+| `maxStarts` | `2` | Launches without `markReady()` before a rollback. |
+| `name` | `"js-stack-hot-update-app"` | The database name. |
 
 ## Options {#options}
 
@@ -118,6 +150,7 @@ A hot update changes the web bundle only. The native side (Rust, plugins, permis
 | `deviceId` | random, kept | The id for staged rollouts. |
 | `crypto` | `crypto.subtle` | The crypto to verify with. |
 | `read` | `fetch`, `no-cache` | Reads a URL's bytes. |
+| `native` | Tauri's IPC | The store: the native side, or `appIndexedDb()` for [IndexedDB as a fallback](#indexeddb). |
 | `onStatus` | none | Called with every status change. |
 
 The object has `boot()`, `check()`, `markReady()`, `applyNow()`, `status()` and `launch()` (the version running, `"builtin"` or `"stored"`, the native version, and `rolledBack` when the native side rolled back).
@@ -129,5 +162,6 @@ The object has `boot()`, `check()`, `markReady()`, `applyNow()`, `status()` and 
 ## Tested, and limits {#limits}
 
 - Unit tests run the launch choice, the manifest checks, the release folder and its rollback, and `createAppUpdate` against a fake native side and host: a new bundle at launch, a slow one kept for the next launch, a file that does not match its hash, a bundle that needs a newer app, the built-in bundle and the kill switch, a replayed manifest, a rollback by the native side. The plugin's launch choice and rollback have Rust unit tests.
+- The IndexedDB fallback has unit tests too: no plugin, a disk that cannot be written, a working native side that leaves IndexedDB empty, a bundle run from `blob:` URLs in the built-in page, the rollbacks for a missing `markReady()` and for failed starts, and bundles whose links leave them or were not all recorded.
 - The stack repository's CI builds the renderer bench's Android and iOS apps with the plugin in.
 - A bundle is downloaded whole: files already on the device are not reused across versions. After `markReady()` an app keeps the running bundle, the one before it and one waiting for the next launch, and deletes the others; a store update deletes them all.

@@ -180,7 +180,7 @@ Với `hotUpdate` trong `tvs.config.ts` (`true` để dùng mặc định), ứn
 | `readyTimeout` | `15000` | Số mili giây một gói mới có để gọi `markReady()` trước khi bị quay lại. |
 | `maxStarts` | `2` | Số lần mở một gói mới mà không có `markReady()` trước khi lần mở sau quay lại. |
 
-`tvs release [--version <v>] [--channel <name>] [--rollout <0-100>] [--kill-switch] [--key-id <id>] [--skip-web]` chạy bản build web, rồi ghi `hotUpdate.out`: mọi file của `web.dir` theo SHA-256 trong `files/`, `versions/<version>.json` (`--version`, mặc định là `version` của cấu hình; chữ `v` của tag được bỏ), và với `--channel` là `<channel>.json` có chữ ký. Khóa bí mật lấy từ `HOT_UPDATE_PRIVATE_KEY` (PEM của nó) hoặc `HOT_UPDATE_PRIVATE_KEY_FILE`, không bao giờ từ cấu hình; id của nó từ `--key-id`, nếu không thì `HOT_UPDATE_KEY_ID`, nếu không thì `default`. Xem [Phát hành bằng tag](/hot-update/apps#releases) và [Quay lại](/hot-update/apps#rollback).
+`tvs release [--version <v>] [--channel <name>] [--rollout <0-100>] [--kill-switch] [--key-id <id>] [--skip-web]` chạy bản build web, rồi ghi `hotUpdate.out`: mọi file của `web.dir` theo SHA-256 trong `files/`, `versions/<version>.json` (`--version`, mặc định là `version` của cấu hình; chữ `v` của tag được bỏ), và với `--channel` là `<channel>.json` có chữ ký. Khóa bí mật lấy từ `HOT_UPDATE_PRIVATE_KEY` (PEM của nó) hoặc `HOT_UPDATE_PRIVATE_KEY_FILE`, không bao giờ từ cấu hình; id của nó từ `--key-id`, nếu không thì `HOT_UPDATE_KEY_ID`, nếu không thì `default`. Lệnh in một cảnh báo cho mỗi liên kết không ghi được: gói như vậy không bao giờ chạy từ [IndexedDB](/hot-update/apps#indexeddb). Xem [Phát hành bằng tag](/hot-update/apps#releases) và [Quay lại](/hot-update/apps#rollback).
 
 ## Nền tảng khác {#platforms}
 

@@ -40,6 +40,7 @@ Mỗi phần tuỳ chọn là một subpath riêng, nên ứng dụng chỉ tr�
 | `@js-stack/hot-update` | shell (host) | khoảng 6.4 KB, cộng thêm vào host `@js-stack/micro` |
 | `@js-stack/hot-update/js-crypto` | engine hoặc trang không có `crypto.subtle` | thêm khoảng 1.9 KB |
 | `@js-stack/hot-update/tauri` | ứng dụng desktop và điện thoại mà `tvs` build (không cần `@js-stack/micro`) | khoảng 4.3 KB |
+| `@js-stack/hot-update/app-indexeddb` | [IndexedDB](/hot-update/apps#indexeddb) khi không dùng được thư mục dữ liệu của ứng dụng | thêm khoảng 3.4 KB |
 | `@js-stack/hot-update/node` | script phát hành và CLI `hot-update` (Node) | không gửi xuống trình duyệt |
 
 `pnpm size` trong repository đo các con số trên.

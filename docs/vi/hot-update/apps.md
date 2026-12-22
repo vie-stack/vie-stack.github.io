@@ -101,9 +101,41 @@ Hot update chỉ đổi gói web. Phía native (Rust, plugin, quyền, `tauri.co
 ## Nó hợp với từng nền tảng thế nào {#platforms}
 
 - **Cùng origin.** Plugin phục vụ các file của gói đang dùng tại chính origin của ứng dụng (`tauri://localhost` trên macOS, iOS và Linux, `http://tauri.localhost` trên Windows và Android) thay cho các file có sẵn, trước khi bất kỳ script nào chạy. Route, bộ nhớ, cookie, IPC và worker hoạt động như cũ, và CSP của ứng dụng không đổi.
-- **Lưu trên đĩa, không phải IndexedDB.** Bản lưu là một thư mục trong dữ liệu của ứng dụng (`<app data>/hot-update/bundles/<version>/`, lựa chọn nằm trong `boot.json`): trên Windows là `%APPDATA%\<identifier>\hot-update\`, trên macOS là `~/Library/Application Support/<identifier>/hot-update/`, trên Android và iOS là bộ nhớ riêng của ứng dụng. Với IndexedDB, phía native sẽ không có gì để phục vụ trước khi trang chạy.
+- **Lưu trên đĩa trước.** Bản lưu là một thư mục trong dữ liệu của ứng dụng (`<app data>/hot-update/bundles/<version>/`, lựa chọn nằm trong `boot.json`): trên Windows là `%APPDATA%\<identifier>\hot-update\`, trên macOS là `~/Library/Application Support/<identifier>/hot-update/`, trên Android và iOS là bộ nhớ riêng của ứng dụng. Khi không dùng được thư mục đó, IndexedDB có thể giữ gói thay (xem [IndexedDB làm phương án dự phòng](#indexeddb)).
 - **Không có script từ xa.** Webview không bao giờ nạp code từ host, nên không có `<script>` từ xa nào; dù vậy vẫn nên xem [chính sách của store](/hot-update/store-policies).
 - **Ứng dụng TV** giữ cách làm của mini app: phiên bản mới chạy từ lần mở sau (xem [Chọn phiên bản khi mở ứng dụng](/hot-update/launch)).
+
+## IndexedDB làm phương án dự phòng {#indexeddb}
+
+`@js-stack/hot-update/app-indexeddb` là nơi lưu thứ hai, chỉ có khi ứng dụng tự chọn dùng. Thư mục dữ liệu của ứng dụng được dùng trước. IndexedDB giữ gói khi thư mục đó không làm được: plugin không có hoặc bị lỗi, đĩa đầy, hoặc một lần ghi bị lỗi. Nó cũng là nơi lưu duy nhất của một nền tảng không có phần native.
+
+```ts
+import { createAppUpdate } from "@js-stack/hot-update/tauri";
+import { appIndexedDb } from "@js-stack/hot-update/app-indexeddb";
+
+const updates = createAppUpdate({
+  url: "https://cdn.example.com/updates/",
+  publicKeys: { default: { kty: "EC", crv: "P-256", x: "...", y: "..." } },
+  // version: phiên bản của gói có sẵn trong ứng dụng
+  native: appIndexedDb({ app: "com.example.app", version: "1.4.0" }),
+});
+```
+
+- **Khi nào chuyển sang.** IndexedDB được dùng khi không đọc được trạng thái của phía native (khi đó nó là nơi lưu duy nhất cho lần mở đó), hoặc khi ghi file hay commit của một gói bị lỗi ở đó: các byte, đã được xác minh, được ghi vào IndexedDB thay vào đó. Nó vẫn được dùng chừng nào còn giữ gói đang chạy hoặc gói kế tiếp.
+- **Gói đã lưu chạy thế nào.** Phía native không phục vụ được nó, nên trang có sẵn mở trước và `boot()` đặt gói đã lưu vào chỗ đó. Mỗi file thành một URL `blob:`, được viết lại tại các liên kết mà CLI đã ghi (như các chunk của mini app), và trang vào của gói thay cho tài liệu hiện tại. Sau đó `boot()` của chính gói đó trả về trong cùng trang.
+- **Gói nào chạy được.** Chỉ gói được build với mọi liên kết đã ghi: `hot-update build-app` và `tvs release` ghi các liên kết trong các file `.js`, `.mjs` và `.css` của gói và đặt `blob: true` trong gói đã ký. Một `import()` tính toán, một URL tuyệt đối, hoặc một file CSS mà script nêu bằng đường dẫn (preload helper của Vite thêm CSS của chunk lazy theo cách đó: đặt `build.cssCodeSplit: false`) là một cảnh báo ở đó, và gói như vậy chỉ được giữ trong thư mục dữ liệu của ứng dụng. Các file khác mà code nêu bằng đường dẫn trong một chuỗi (một `fetch`, `src` của ảnh đặt lúc chạy) được nạp từ ứng dụng như khi cài đặt.
+- **Cùng quy tắc.** Chữ ký và từng SHA-256 được kiểm tra trước khi lưu bất cứ gì. Việc chọn bản khi mở, giai đoạn thử, `markReady()`, `readyTimeout`, `maxStarts`, `minShell`, không bao giờ xuống dưới phiên bản có sẵn, gói lỗi bị đánh dấu hỏng, và bản cập nhật từ store xóa mọi gói đã lưu đều hoạt động như ở phía native. Bộ hẹn giờ của chính trang làm việc của watchdog native.
+- **CSP.** Ứng dụng có Content-Security-Policy cần `blob:` trong `script-src`, và trong `style-src` và `img-src` (hoặc `default-src`). Không cần gì thêm.
+- **Kích thước.** Khoảng 3,4 KB gzip thêm vào `./tauri`. Ứng dụng không import nó thì không tốn gì cho nó.
+
+| Tùy chọn | Mặc định | Là gì |
+| --- | --- | --- |
+| `app` | bắt buộc | Id ứng dụng mà gói được ký cho. |
+| `version` | bắt buộc | Phiên bản của gói có sẵn (dùng phiên bản native khi plugin trả lời). |
+| `native` | `tauriBridge()` | Phía native được thử trước; `null` để chỉ dùng IndexedDB. |
+| `readyTimeout` | `15000` | Số mili giây một gói mới có để gọi `markReady()`. |
+| `maxStarts` | `2` | Số lần mở không có `markReady()` trước khi quay lại. |
+| `name` | `"js-stack-hot-update-app"` | Tên cơ sở dữ liệu. |
 
 ## Tùy chọn {#options}
 
@@ -118,6 +150,7 @@ Hot update chỉ đổi gói web. Phía native (Rust, plugin, quyền, `tauri.co
 | `deviceId` | ngẫu nhiên, được lưu | Id dùng cho rollout theo giai đoạn. |
 | `crypto` | `crypto.subtle` | Phần mã hóa dùng để xác minh. |
 | `read` | `fetch`, `no-cache` | Đọc byte của một URL. |
+| `native` | IPC của Tauri | Nơi lưu: phía native, hoặc `appIndexedDb()` cho [IndexedDB làm phương án dự phòng](#indexeddb). |
 | `onStatus` | không có | Được gọi mỗi khi trạng thái đổi. |
 
 Đối tượng trả về có `boot()`, `check()`, `markReady()`, `applyNow()`, `status()` và `launch()` (phiên bản đang chạy, `"builtin"` hoặc `"stored"`, phiên bản native, và `rolledBack` khi phía native đã quay lại).
@@ -129,5 +162,6 @@ Hot update chỉ đổi gói web. Phía native (Rust, plugin, quyền, `tauri.co
 ## Đã kiểm thử, và giới hạn {#limits}
 
 - Unit test chạy việc chọn bản khi mở, các bước kiểm tra manifest, thư mục phát hành và việc quay lại của nó, và `createAppUpdate` với phía native và host giả: gói mới khi mở, gói chậm được giữ cho lần mở sau, file không khớp hash, gói cần ứng dụng mới hơn, gói có sẵn và kill switch, manifest bị phát lại, việc quay lại do phía native. Việc chọn bản khi mở và quay lại của plugin có unit test Rust.
+- Phương án dự phòng IndexedDB cũng có unit test: không có plugin, đĩa không ghi được, phía native hoạt động để IndexedDB trống, gói chạy từ URL `blob:` trong trang có sẵn, việc quay lại khi thiếu `markReady()` và khi mở lỗi, và các gói có liên kết ra ngoài hoặc chưa ghi đủ liên kết.
 - CI của repository stack build ứng dụng Android và iOS của renderer bench với plugin bên trong.
 - Một gói được tải trọn: file đã có trên thiết bị không được dùng lại giữa các phiên bản. Sau `markReady()` ứng dụng giữ gói đang chạy, gói trước nó và một gói đang chờ lần mở sau, và xóa các gói khác; một bản cập nhật từ store xóa tất cả.

@@ -180,7 +180,7 @@ With `hotUpdate` in `tvs.config.ts` (`true` for the defaults), the desktop and p
 | `readyTimeout` | `15000` | Milliseconds a new bundle has to call `markReady()` before it is rolled back. |
 | `maxStarts` | `2` | Launches of a new bundle without `markReady()` before the next launch rolls it back. |
 
-`tvs release [--version <v>] [--channel <name>] [--rollout <0-100>] [--kill-switch] [--key-id <id>] [--skip-web]` runs the web build, then writes `hotUpdate.out`: every file of `web.dir` by its SHA-256 in `files/`, `versions/<version>.json` (`--version`, default the config's `version`; a tag's `v` is dropped), and with `--channel` the signed `<channel>.json`. The private key comes from `HOT_UPDATE_PRIVATE_KEY` (its PEM) or `HOT_UPDATE_PRIVATE_KEY_FILE`, never from the config; its id from `--key-id`, else `HOT_UPDATE_KEY_ID`, else `default`. See [Releases by tag](/hot-update/apps#releases) and [Rollback](/hot-update/apps#rollback).
+`tvs release [--version <v>] [--channel <name>] [--rollout <0-100>] [--kill-switch] [--key-id <id>] [--skip-web]` runs the web build, then writes `hotUpdate.out`: every file of `web.dir` by its SHA-256 in `files/`, `versions/<version>.json` (`--version`, default the config's `version`; a tag's `v` is dropped), and with `--channel` the signed `<channel>.json`. The private key comes from `HOT_UPDATE_PRIVATE_KEY` (its PEM) or `HOT_UPDATE_PRIVATE_KEY_FILE`, never from the config; its id from `--key-id`, else `HOT_UPDATE_KEY_ID`, else `default`. It prints a warning for each link it could not record: such a bundle never runs from [IndexedDB](/hot-update/apps#indexeddb). See [Releases by tag](/hot-update/apps#releases) and [Rollback](/hot-update/apps#rollback).
 
 ## Another platform {#platforms}
 
