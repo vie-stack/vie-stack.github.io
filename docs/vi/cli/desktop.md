@@ -70,6 +70,7 @@ export default defineConfig({
 | `bundle`            | theo hệ điều hành, xem [Các gói](#packages) | Các gói cần tạo: `app`, `dmg`, `msi`, `nsis`, `appimage`, `deb`, `rpm`.                       |
 | `devCommand`        | `"vite --port 1420 --strictPort"`        | Dev server mà `tvs run` khởi động trong thư mục của cấu hình; `false` nếu bạn tự khởi động.      |
 | `devUrl`            | `"http://localhost:1420"`                | Địa chỉ của dev server đó.                                                                       |
+| `singleInstance` | `true` | Mỗi lúc chỉ một bản của ứng dụng: mở lại nó sẽ hiện và đưa cửa sổ đang mở lên trước. `false` cho phép nhiều bản. |
 | `tauri`             | `{}`                                     | Thêm thiết lập cho `tauri.conf.json`, gộp đè lên các giá trị được tạo.                           |
 
 Trong `desktop.tauri`, object được gộp theo từng khoá còn các giá trị khác thì thay thế: `{ bundle: { category: "Video" } }` thêm một trường, còn `app.windows` (một danh sách) thay cả cửa sổ được tạo.

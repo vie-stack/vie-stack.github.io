@@ -13,7 +13,7 @@ It is opt-in: `hotUpdate` in `tvs.config.ts` adds a small native plugin to the a
 <ol class="steps">
 <li><strong>The check comes first.</strong> Before the app starts, <code>boot()</code> reads the channel's signed manifest (<code>&lt;url&gt;&lt;channel&gt;.json</code>), checks its signature and decides what to run.</li>
 <li><strong>A new bundle runs this launch.</strong> When the channel names another version, its files are downloaded, each one checked against its size and SHA-256, and written to the app's data folder. The page then reloads on the new bundle before the app has drawn anything. All of it within <code>bootTimeout</code> (default 5 s).</li>
-<li><strong>Slow network: the next launch.</strong> A check or download that takes longer goes on in the background while the app starts on the bundle it has; the new one runs from the next launch (or at <code>applyNow()</code>).</li>
+<li><strong>Slow network: the next launch.</strong> A check or download that takes longer goes on in the background while the app starts on the bundle it has; the new one runs from the next launch (or at <code>applyNow()</code>). The manifest itself has <code>checkTimeout</code> (1.5 s) of that time, so a launch with nothing new never waits longer for a slow network.</li>
 <li><strong>Offline.</strong> The check fails at once and the app starts on the newest bundle it kept, else on the one built into it.</li>
 <li><strong>The new bundle proves it starts.</strong> It calls <code>markReady()</code> once it has drawn. Without it within <code>readyTimeout</code> (15 s), or after <code>maxStarts</code> (2) launches without it, the native side marks it bad and goes back to the previous bundle, else the built-in one. A bundle marked bad is never taken again on that device.</li>
 </ol>
@@ -145,6 +145,7 @@ const updates = createAppUpdate({
 | `channel` | `"production"` | The channel to follow. |
 | `publicKeys` | required | The public keys by key id. |
 | `bootTimeout` | `5000` | How long `boot()` waits for a new bundle before the app starts. |
+| `checkTimeout` | `1500` | How long of that the manifest has: a later one lets the app start at once, and the check goes on in the background. |
 | `apply` | `"next-launch"` | What a later `check()` does with a new bundle: keep it for the next launch, or `"now"` (reload at once). |
 | `app` | the native identifier | The app id the bundles are signed for; pass `tvs`'s `hotUpdate.app` (else its `id`) when they differ. |
 | `deviceId` | random, kept | The id for staged rollouts. |

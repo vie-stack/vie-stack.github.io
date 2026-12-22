@@ -70,6 +70,7 @@ export default defineConfig({
 | `bundle`            | per OS, see [Packages](#packages) | The packages to make: `app`, `dmg`, `msi`, `nsis`, `appimage`, `deb`, `rpm`.                   |
 | `devCommand`        | `"vite --port 1420 --strictPort"` | The dev server `tvs run` starts in the config's folder; `false` if you start it yourself.      |
 | `devUrl`            | `"http://localhost:1420"`         | The address of that dev server.                                                                |
+| `singleInstance` | `true` | One copy of the app at a time: opening it again shows and focuses the window already open. `false` allows several. |
 | `tauri`             | `{}`                              | More `tauri.conf.json` settings, merged over the generated ones.                               |
 
 In `desktop.tauri`, objects merge key by key and other values replace: `{ bundle: { category: "Video" } }` adds a field, while `app.windows` (a list) replaces the generated window.

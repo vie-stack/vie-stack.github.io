@@ -13,7 +13,7 @@ Nó là tùy chọn: `hotUpdate` trong `tvs.config.ts` thêm một plugin native
 <ol class="steps">
 <li><strong>Kiểm tra trước tiên.</strong> Trước khi ứng dụng chạy, <code>boot()</code> đọc manifest có chữ ký của kênh (<code>&lt;url&gt;&lt;channel&gt;.json</code>), kiểm tra chữ ký và quyết định chạy bản nào.</li>
 <li><strong>Gói mới chạy ngay lần mở này.</strong> Khi kênh chỉ tới một phiên bản khác, các file của nó được tải về, từng file được kiểm tra kích thước và SHA-256, rồi ghi vào thư mục dữ liệu của ứng dụng. Sau đó trang tải lại trên gói mới trước khi ứng dụng vẽ bất cứ thứ gì. Tất cả trong <code>bootTimeout</code> (mặc định 5 giây).</li>
-<li><strong>Mạng chậm: lần mở sau.</strong> Việc kiểm tra hoặc tải lâu hơn thế vẫn tiếp tục ở nền trong khi ứng dụng chạy trên gói nó đang có; gói mới chạy từ lần mở sau (hoặc khi gọi <code>applyNow()</code>).</li>
+<li><strong>Mạng chậm: lần mở sau.</strong> Việc kiểm tra hoặc tải lâu hơn thế vẫn tiếp tục ở nền trong khi ứng dụng chạy trên gói nó đang có; gói mới chạy từ lần mở sau (hoặc khi gọi <code>applyNow()</code>). Riêng manifest chỉ có <code>checkTimeout</code> (1,5 giây) trong thời gian đó, nên một lần mở không có gì mới không bao giờ phải chờ lâu hơn vì mạng chậm.</li>
 <li><strong>Không có mạng.</strong> Việc kiểm tra thất bại ngay và ứng dụng chạy trên gói mới nhất nó đã lưu, nếu không thì gói có sẵn trong ứng dụng.</li>
 <li><strong>Gói mới phải chứng minh nó chạy được.</strong> Nó gọi <code>markReady()</code> khi đã vẽ xong. Không có lệnh gọi đó trong <code>readyTimeout</code> (15 giây), hoặc sau <code>maxStarts</code> (2) lần mở mà không có nó, phía native đánh dấu gói hỏng và quay lại gói trước, nếu không thì gói có sẵn. Gói đã bị đánh dấu hỏng không bao giờ được nhận lại trên thiết bị đó.</li>
 </ol>
@@ -145,6 +145,7 @@ const updates = createAppUpdate({
 | `channel` | `"production"` | Kênh để theo dõi. |
 | `publicKeys` | bắt buộc | Các khóa công khai theo id khóa. |
 | `bootTimeout` | `5000` | `boot()` chờ gói mới bao lâu trước khi ứng dụng chạy. |
+| `checkTimeout` | `1500` | Manifest có bao lâu trong thời gian đó: đến muộn hơn thì ứng dụng chạy ngay, và việc kiểm tra tiếp tục ở nền. |
 | `apply` | `"next-launch"` | Một lần `check()` sau đó làm gì với gói mới: giữ cho lần mở sau, hoặc `"now"` (tải lại ngay). |
 | `app` | identifier native | Id ứng dụng mà gói được ký cho; truyền `hotUpdate.app` của `tvs` (nếu không thì `id` của nó) khi hai cái khác nhau. |
 | `deviceId` | ngẫu nhiên, được lưu | Id dùng cho rollout theo giai đoạn. |
