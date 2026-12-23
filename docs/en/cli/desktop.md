@@ -139,7 +139,7 @@ Linux desktop (linux): not ready
 
 ## Native plugins {#plugins}
 
-The plugins of `@vie-stack/native` that `plugins` in `tvs.config.ts` lists are built into the desktop apps too: `photos` saves to the user's Pictures or Movies folder, `pick` opens the system's open dialog, and `share` has no desktop sheet (`UNSUPPORTED`). `tvs` writes their lines in `Cargo.toml`, `src/plugins.rs` and `capabilities/tvs.json` on every desktop build and run. See [Native plugins](/cli/mobile#plugins).
+The plugins of `@vie-stack/native` that `plugins` in `tvs.config.ts` lists are built into the desktop apps too: `photos` saves to the user's Pictures or Movies folder, `pick` opens the system's open dialog, `share` has no desktop sheet (`UNSUPPORTED`), and `notifications` shows a notification at once and schedules none (the app shows its own when their time comes while it runs: see [Local notifications](/cli/mobile#notifications)). `tvs` writes their lines in `Cargo.toml`, `src/plugins.rs` and `capabilities/tvs.json` on every desktop build and run. See [Native plugins](/cli/mobile#plugins).
 
 ## Hot updates {#hot-updates}
 

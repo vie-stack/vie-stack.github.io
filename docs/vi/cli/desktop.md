@@ -139,7 +139,7 @@ Linux desktop (linux): not ready
 
 ## Plugin native {#plugins}
 
-Các plugin của `@vie-stack/native` mà `plugins` trong `tvs.config.ts` liệt kê cũng được build vào ứng dụng desktop: `photos` lưu vào thư mục Pictures hoặc Movies của người dùng, `pick` mở hộp thoại mở file của hệ thống, còn `share` không có bảng chia sẻ trên desktop (`UNSUPPORTED`). `tvs` ghi các dòng của chúng vào `Cargo.toml`, `src/plugins.rs` và `capabilities/tvs.json` ở mỗi lần build và chạy desktop. Xem [Plugin native](/cli/mobile#plugins).
+Các plugin của `@vie-stack/native` mà `plugins` trong `tvs.config.ts` liệt kê cũng được build vào ứng dụng desktop: `photos` lưu vào thư mục Pictures hoặc Movies của người dùng, `pick` mở hộp thoại mở file của hệ thống, `share` không có bảng chia sẻ trên desktop (`UNSUPPORTED`), còn `notifications` hiện thông báo ngay và không lên lịch (ứng dụng tự hiện khi tới giờ lúc đang chạy: xem [Thông báo cục bộ](/cli/mobile#notifications)). `tvs` ghi các dòng của chúng vào `Cargo.toml`, `src/plugins.rs` và `capabilities/tvs.json` ở mỗi lần build và chạy desktop. Xem [Plugin native](/cli/mobile#plugins).
 
 ## Hot update {#hot-updates}
 

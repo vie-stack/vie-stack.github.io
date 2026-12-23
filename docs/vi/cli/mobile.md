@@ -205,17 +205,57 @@ if (isNativeApp()) {
 | `photos` | `@vie-stack/native/photos` | `saveToPhotos(source, { kind, name, album })`: một ảnh hoặc video từ `Blob`, byte, một file đã chọn (`{ path }`) hoặc một URL.   | khoảng 1,4 KB         |
 | `share`  | `@vie-stack/native/share`  | `share({ title, text, url, files })`: bảng chia sẻ của hệ thống; file dạng dữ liệu hoặc `{ path }`.                             | khoảng 1,3 KB         |
 | `pick`   | `@vie-stack/native/pick`   | `pickFiles({ multiple, types })`, `pickMedia({ kind, multiple })`: bản sao trong cache của ứng dụng; `readPicked`, `pickedUrl`, `clearPicked`. | khoảng 0,9 KB |
+| `notifications` | `@vie-stack/native/notifications` | Thông báo cục bộ: `scheduleNotification`, `showNotification`, `cancelNotifications`, `scheduledNotifications`, quyền thông báo, và `onNotificationOpened`. | khoảng 1,2 KB |
 
 | Plugin   | Android                              | iOS                              | macOS, Windows, Linux                     |
 | -------- | ------------------------------------ | -------------------------------- | ----------------------------------------- |
 | `photos` | media store (Pictures, Movies)       | thư viện Ảnh, chỉ thêm vào       | thư mục Pictures hoặc Movies của người dùng |
 | `share`  | trình chọn chia sẻ                   | bảng chia sẻ                     | không có: `UNSUPPORTED`                   |
 | `pick`   | trình chọn tài liệu, trình chọn ảnh  | trình chọn của Files và Ảnh      | hộp thoại mở file                         |
+| `notifications` | alarm manager lên lịch, còn sau khi khởi động lại | UserNotifications lên lịch | hiện ngay, không lên lịch |
 
 - Bên ngoài một ứng dụng do `tvs` build (trình duyệt, TV), `isNativeApp()` là `false` và mọi lời gọi bị từ chối với `NOT_NATIVE`.
 - Lỗi là `NativeError` có `code`: `NOT_NATIVE`, `NOT_INCLUDED` (build không có plugin: thêm nó vào `plugins`), `UNSUPPORTED`, `DENIED` (quyền bị từ chối), `BAD_INPUT`, `FAILED`. Các trình chọn trả về `[]` khi người dùng huỷ.
 - Quyền: Android 10 trở lên không cần quyền nào để thêm vào thư viện, và các trình chọn cũng không cần. iOS hỏi một lần trước khi thêm vào thư viện, với lời của `ios.photoLibraryUsage`.
 - Trên Android, webview gửi dữ liệu tới ứng dụng dưới dạng JSON, nên một video lớn nên được lưu từ một file ứng dụng đang có (`{ path }`) hơn là từ một `Blob`.
+
+### Thông báo cục bộ {#notifications}
+
+Thêm `"notifications"` vào `plugins`, rồi dùng `@vie-stack/native/notifications`. Trên điện thoại, hệ thống lên lịch thông báo, nên nó đến cả khi ứng dụng đã đóng; chạm vào thì mở ứng dụng. Desktop không lên lịch (không hệ điều hành desktop nào hiện thông báo của một ứng dụng vào lúc sau mà không cần tiến trình của nó): ứng dụng tự giữ các giờ và hiện từng cái bằng `showNotification` khi tới giờ lúc đang chạy, hoặc ở lần mở sau. `canScheduleNotifications()` cho biết đang chạy trên loại nào.
+
+```ts
+import {
+  canScheduleNotifications,
+  onNotificationOpened,
+  requestNotificationPermission,
+  scheduleNotification,
+} from "@vie-stack/native/notifications";
+
+onNotificationOpened(({ data }) => data && router.push(data));
+
+async function remind(id: number, title: string, path: string, at: Date) {
+  if ((await requestNotificationPermission()) !== "granted") return "denied";
+  if (await canScheduleNotifications()) await scheduleNotification({ id, title, data: path, at });
+  else keepForLater({ id, title, path, at }); // hiện bằng showNotification khi tới giờ
+  return "set";
+}
+```
+
+| Hàm | Làm gì |
+| --- | ------ |
+| `notificationPermission()` | `"granted"`, `"denied"` hoặc `"prompt"` (chưa hỏi), không hỏi người dùng. |
+| `requestNotificationPermission()` | Hỏi người dùng nếu chưa hỏi (Android 13 trở lên, iOS, macOS). Đã từ chối thì chỉ bật lại được trong cài đặt của hệ thống. Gọi từ một lần chạm hay một phím. |
+| `canScheduleNotifications()` | `true` trên điện thoại, `false` trên desktop. |
+| `showNotification({ id, title, body, data })` | Hiện một thông báo ngay. |
+| `scheduleNotification({ id, title, body, data, at })` | Để hệ thống hiện nó lúc `at` (một `Date` hoặc ms từ 1970). `UNSUPPORTED` trên desktop. |
+| `cancelNotifications(ids)` | Huỷ các thông báo đã lên lịch và gỡ các thông báo đang hiện. |
+| `scheduledNotifications()` | Các thông báo đã lên lịch và chưa tới (desktop không có). |
+| `onNotificationOpened(listener)` | `listener({ id, data })` cho thông báo người dùng mở: cái đã mở ứng dụng, và mỗi cái được mở khi ứng dụng đang chạy. |
+
+- `id` là số nguyên 32 bit do ứng dụng chọn: cùng id thì thay thông báo cũ. `data` là chuỗi riêng của ứng dụng (một route), được trả lại khi người dùng mở thông báo.
+- Không có quyền thì hiện và lên lịch bị từ chối với `DENIED`.
+- Android: đúng giờ khi người dùng cho phép báo thức chính xác (tới Android 13 luôn cho), nếu không thì trong vòng 10 phút sau đó; được lên lịch lại sau khi khởi động lại máy hay cập nhật ứng dụng, và thông báo bị lỡ lúc máy tắt sẽ hiện khi máy bật, trong vòng một ngày. Biểu tượng nhỏ là cái chuông trắng: ứng dụng dùng biểu tượng riêng bằng một drawable tên `tvs_notification_icon`.
+- macOS cần ứng dụng do `tvs build desktop` tạo (một `.app`): file chạy trần của `tvs run desktop` nhận `"denied"`. Windows hiện thông báo dưới tên ứng dụng đã cài; bản phát triển hiện dưới tên PowerShell.
 
 Tài liệu tham khảo đầy đủ là README của gói: https://github.com/vie-stack/stack/tree/main/packages/native
 
