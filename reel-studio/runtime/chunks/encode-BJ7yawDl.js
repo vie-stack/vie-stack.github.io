@@ -1,4 +1,4 @@
-import{t as e}from"./sequence-6O-pcUg8.js";import{n as t}from"./audio-CPQm5f7g.js";import{r as n}from"./props-DaTxvnib.js";import{o as r,s as i,t as a}from"./src-C5Fq9SX5.js";function o(e){if(e===void 0)return!1;if(typeof e==`number`)return(e&255)<255;let t=e.startsWith(`#`)?e.slice(1):e;return t.length===6&&/^[0-9a-f]{6}$/i.test(t)?!1:t.length===8&&/^[0-9a-f]{8}$/i.test(t)?(parseInt(t,16)&255)<255:!0}const s=[[`a_map`,4],[`a_texel`,3],[`a_other`,1],[`a_spanX`,4],[`a_spanY`,4],[`a_joined`,4]],c=e=>`void main() {
+import{t as e}from"./sequence-6O-pcUg8.js";import{n as t}from"./audio-CPQm5f7g.js";import{r as n}from"./props-tLfQQeX9.js";import{o as r,s as i,t as a}from"./src-C5Fq9SX5.js";function o(e){if(e===void 0)return!1;if(typeof e==`number`)return(e&255)<255;let t=e.startsWith(`#`)?e.slice(1):e;return t.length===6&&/^[0-9a-f]{6}$/i.test(t)?!1:t.length===8&&/^[0-9a-f]{8}$/i.test(t)?(parseInt(t,16)&255)<255:!0}const s=[[`a_map`,4],[`a_texel`,3],[`a_other`,1],[`a_spanX`,4],[`a_spanY`,4],[`a_joined`,4]],c=e=>`void main() {
   vec4 c = ${e};
   float d = edge();
   if (v_params.y > 0.0) c = mix(c, v_border, clamp(d + v_params.y + 0.5, 0.0, 1.0));
