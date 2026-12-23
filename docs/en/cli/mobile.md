@@ -205,17 +205,57 @@ if (isNativeApp()) {
 | `photos` | `@vie-stack/native/photos` | `saveToPhotos(source, { kind, name, album })`: an image or a video from a `Blob`, bytes, a picked file (`{ path }`) or a URL.        | about 1.4 KB    |
 | `share`  | `@vie-stack/native/share`  | `share({ title, text, url, files })`: the system share sheet; files as data or `{ path }`.                                           | about 1.3 KB    |
 | `pick`   | `@vie-stack/native/pick`   | `pickFiles({ multiple, types })`, `pickMedia({ kind, multiple })`: copies in the app's cache; `readPicked`, `pickedUrl`, `clearPicked`. | about 0.9 KB    |
+| `notifications` | `@vie-stack/native/notifications` | Local notifications: `scheduleNotification`, `showNotification`, `cancelNotifications`, `scheduledNotifications`, the permission, and `onNotificationOpened`. | about 1.2 KB |
 
 | Plugin   | Android                                  | iOS                         | macOS, Windows, Linux                  |
 | -------- | ---------------------------------------- | --------------------------- | -------------------------------------- |
 | `photos` | the media store (Pictures, Movies)       | the Photos library, add only | the user's Pictures or Movies folder   |
 | `share`  | the share chooser                        | the share sheet             | none: `UNSUPPORTED`                    |
 | `pick`   | the document picker, the photo picker    | the Files and Photos pickers | the open dialog                        |
+| `notifications` | scheduled by the alarm manager, kept across a restart | scheduled by UserNotifications | shown at once, never scheduled |
 
 - Outside an app `tvs` built (a browser, a TV), `isNativeApp()` is `false` and every call rejects with `NOT_NATIVE`.
 - Errors are `NativeError` with a `code`: `NOT_NATIVE`, `NOT_INCLUDED` (built without the plugin: add it to `plugins`), `UNSUPPORTED`, `DENIED` (a permission refused), `BAD_INPUT`, `FAILED`. Pickers resolve with `[]` when the user cancels.
 - Permissions: Android 10 and later need none to add to the library, and the pickers need none. iOS asks once before adding to the library, with the text of `ios.photoLibraryUsage`.
 - On Android the webview sends data to the app as JSON, so a large video is better saved from a file the app has (`{ path }`) than from a `Blob`.
+
+### Local notifications {#notifications}
+
+`"notifications"` in `plugins`, then `@vie-stack/native/notifications`. On a phone the system schedules a notification, so it comes with the app closed; a tap opens the app. A desktop schedules none (no desktop system shows an app's notification later without a process of its own): the app keeps its times and shows each one with `showNotification` when it comes while the app runs, or at its next start. `canScheduleNotifications()` says which one the app runs on.
+
+```ts
+import {
+  canScheduleNotifications,
+  onNotificationOpened,
+  requestNotificationPermission,
+  scheduleNotification,
+} from "@vie-stack/native/notifications";
+
+onNotificationOpened(({ data }) => data && router.push(data));
+
+async function remind(id: number, title: string, path: string, at: Date) {
+  if ((await requestNotificationPermission()) !== "granted") return "denied";
+  if (await canScheduleNotifications()) await scheduleNotification({ id, title, data: path, at });
+  else keepForLater({ id, title, path, at }); // shown with showNotification when its time comes
+  return "set";
+}
+```
+
+| Function | What it does |
+| -------- | ------------ |
+| `notificationPermission()` | `"granted"`, `"denied"` or `"prompt"` (not asked yet), without asking. |
+| `requestNotificationPermission()` | Asks the user when they were not asked yet (Android 13 and later, iOS, macOS). Once refused, only the system's settings turn it back on. Call it from a tap or a key. |
+| `canScheduleNotifications()` | `true` on phones, `false` on desktops. |
+| `showNotification({ id, title, body, data })` | Shows one now. |
+| `scheduleNotification({ id, title, body, data, at })` | Has the system show it at `at` (a `Date` or ms since 1970). `UNSUPPORTED` on a desktop. |
+| `cancelNotifications(ids)` | Cancels the scheduled ones and removes the shown ones. |
+| `scheduledNotifications()` | The scheduled ones still to come (none on a desktop). |
+| `onNotificationOpened(listener)` | `listener({ id, data })` for the notification the user opens: the one that launched the app, and each one opened while it runs. |
+
+- `id` is a 32-bit integer of the app's choosing: the same id replaces a notification. `data` is the app's own text (a route), given back when it is opened.
+- Without the permission, showing and scheduling reject with `DENIED`.
+- Android: exact where the user allows exact alarms (always up to Android 13), else within 10 minutes after the time; set again after a restart or an update, and one missed while the phone was off shows when it starts, within a day. The small icon is a white bell: an app gives its own as a drawable named `tvs_notification_icon`.
+- macOS needs the app as `tvs build desktop` makes it (a `.app`): a bare binary of `tvs run desktop` gets `"denied"`. Windows posts as the installed app; a development build posts as PowerShell.
 
 The full reference is the package README: https://github.com/vie-stack/stack/tree/main/packages/native
 
