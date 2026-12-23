@@ -219,6 +219,10 @@ if (isNativeApp()) {
 
 Tài liệu tham khảo đầy đủ là README của gói: https://github.com/vie-stack/stack/tree/main/packages/native
 
+## Hot update {#hot-updates}
+
+Với `hotUpdate` trong `tvs.config.ts`, ứng dụng điện thoại nhận gói web mới hơn giữa các lần phát hành lên store, được kiểm tra khi mở và quay lại khi gói không chạy được; phía native (Rust, Kotlin, Swift, quyền) chỉ đổi qua một bản phát hành lên store. Xem [Hot update](/cli/#hot-updates) và [Ứng dụng desktop và điện thoại](/hot-update/apps).
+
 ## Ví dụ {#example}
 
 `examples/renderer-bench/mobile/` trong repository stack là renderer bench thành ứng dụng điện thoại: `src/` không đổi của nó, nằm ngang, với cả ba plugin được build vào. Các trang của bench gọi `preventDefault()` với các phím Back mà chúng xử lý, nên nút Back của Android đi từ một trang bench về launcher, và từ đó thì đóng ứng dụng.

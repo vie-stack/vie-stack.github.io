@@ -16,6 +16,7 @@ source: https://github.com/vie-stack/stack
 - **Quay lại.** Một phiên bản mới phải gọi `markReady()` trong một khoảng thời gian. Nếu không, hoặc sau 2 lần mở liên tiếp không gọi, lần mở sau quay về phiên bản tốt gần nhất, nếu không thì về bản có sẵn, và phiên bản đó không bao giờ được nhận lại. Xem [Chọn phiên bản khi mở ứng dụng](/hot-update/launch).
 - **Tương thích.** Bản phát hành cần shell mới hơn, hoặc singleton dùng chung mới hơn bản shell có, sẽ không được tải: ứng dụng báo "cần cập nhật store" và giữ phiên bản hiện tại.
 - **Kênh, triển khai theo tỷ lệ, công tắc ngắt**, tất cả nằm trong manifest đã ký. Xem [Kênh, tỷ lệ triển khai và công tắc ngắt](/hot-update/channels).
+- **Ứng dụng desktop và điện thoại.** `@js-stack/hot-update/tauri` cập nhật toàn bộ gói web của các ứng dụng mà [`tvs`](/cli/) build cho macOS, Windows, Linux, Android và iOS: kiểm tra khi mở, chạy ngay lần mở đó nếu tới kịp, quay lại khi gói không chạy được. Xem [Ứng dụng desktop và điện thoại](/hot-update/apps).
 - **Một CLI** (`hot-update`) build, ký và kiểm tra bản phát hành vào một thư mục để bạn tải lên bất kỳ host tĩnh nào, và in ra CSP mà gói trên store cần. Xem [Bản phát hành và CLI](/hot-update/releases).
 
 ## Những gì nó không cập nhật
@@ -38,6 +39,8 @@ Mỗi phần tuỳ chọn là một subpath riêng, nên ứng dụng chỉ tr�
 | --- | --- | --- |
 | `@js-stack/hot-update` | shell (host) | khoảng 6.4 KB, cộng thêm vào host `@js-stack/micro` |
 | `@js-stack/hot-update/js-crypto` | engine hoặc trang không có `crypto.subtle` | thêm khoảng 1.9 KB |
+| `@js-stack/hot-update/tauri` | ứng dụng desktop và điện thoại mà `tvs` build (không cần `@js-stack/micro`) | khoảng 4.3 KB |
+| `@js-stack/hot-update/app-indexeddb` | [IndexedDB](/hot-update/apps#indexeddb) khi không dùng được thư mục dữ liệu của ứng dụng | thêm khoảng 3.4 KB |
 | `@js-stack/hot-update/node` | script phát hành và CLI `hot-update` (Node) | không gửi xuống trình duyệt |
 
 `pnpm size` trong repository đo các con số trên.
