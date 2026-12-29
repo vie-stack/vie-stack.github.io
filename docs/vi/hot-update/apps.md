@@ -122,11 +122,12 @@ const updates = createAppUpdate({
 ```
 
 - **Khi nào chuyển sang.** IndexedDB được dùng khi không đọc được trạng thái của phía native (khi đó nó là nơi lưu duy nhất cho lần mở đó), hoặc khi ghi file hay commit của một gói bị lỗi ở đó: các byte, đã được xác minh, được ghi vào IndexedDB thay vào đó. Nó vẫn được dùng chừng nào còn giữ gói đang chạy hoặc gói kế tiếp.
+- **Nơi không ghi được IndexedDB, localStorage thay chỗ.** Trong ứng dụng đóng gói trên webOS 4 (gặp trên LG 55UM7300PTA, webOS 4.10, Chrome 53, trang `file:`), IndexedDB mở và đọc được, nhưng mọi lần ghi đều lỗi `QuotaExceededError`, kể cả một byte. Nơi lưu thử ghi một lần khi mở ứng dụng và, khi lỗi (hoặc trang không có IndexedDB), giữ gói trong localStorage, không cần thiết lập gì. Xem [giới hạn kích thước](#localstorage).
 - **Gói đã lưu chạy thế nào.** Phía native không phục vụ được nó, nên trang có sẵn mở trước và `boot()` đặt gói đã lưu vào chỗ đó. Mỗi file thành một URL `blob:`, được viết lại tại các liên kết mà CLI đã ghi (như các chunk của mini app), và trang vào của gói thay cho tài liệu hiện tại. Sau đó `boot()` của chính gói đó trả về trong cùng trang.
 - **Gói nào chạy được.** Chỉ gói được build với mọi liên kết đã ghi: `hot-update build-app` và `tvs release` ghi các liên kết trong các file `.js`, `.mjs` và `.css` của gói và đặt `blob: true` trong gói đã ký. Một `import()` tính toán, một URL tuyệt đối, hoặc một file CSS mà script nêu bằng đường dẫn (preload helper của Vite thêm CSS của chunk lazy theo cách đó: đặt `build.cssCodeSplit: false`) là một cảnh báo ở đó, và gói như vậy chỉ được giữ trong thư mục dữ liệu của ứng dụng. Các file khác mà code nêu bằng đường dẫn trong một chuỗi (một `fetch`, `src` của ảnh đặt lúc chạy) được nạp từ ứng dụng như khi cài đặt.
 - **Cùng quy tắc.** Chữ ký và từng SHA-256 được kiểm tra trước khi lưu bất cứ gì. Việc chọn bản khi mở, giai đoạn thử, `markReady()`, `readyTimeout`, `maxStarts`, `minShell`, không bao giờ xuống dưới phiên bản có sẵn, gói lỗi bị đánh dấu hỏng, và bản cập nhật từ store xóa mọi gói đã lưu đều hoạt động như ở phía native. Bộ hẹn giờ của chính trang làm việc của watchdog native.
 - **CSP.** Ứng dụng có Content-Security-Policy cần `blob:` trong `script-src`, và trong `style-src` và `img-src` (hoặc `default-src`). Không cần gì thêm.
-- **Kích thước.** Khoảng 3,4 KB gzip thêm vào `./tauri`. Ứng dụng không import nó thì không tốn gì cho nó.
+- **Kích thước.** Khoảng 4,3 KB gzip thêm vào `./tauri`. Ứng dụng không import nó thì không tốn gì cho nó.
 
 | Tùy chọn | Mặc định | Là gì |
 | --- | --- | --- |
@@ -135,7 +136,15 @@ const updates = createAppUpdate({
 | `native` | `tauriBridge()` | Phía native được thử trước; `null` để chỉ dùng IndexedDB. |
 | `readyTimeout` | `15000` | Số mili giây một gói mới có để gọi `markReady()`. |
 | `maxStarts` | `2` | Số lần mở không có `markReady()` trước khi quay lại. |
-| `name` | `"js-stack-hot-update-app"` | Tên cơ sở dữ liệu. |
+| `name` | `"js-stack-hot-update-app"` | Tên cơ sở dữ liệu, và phần đầu của các khóa localStorage. |
+| `localStorage` | của trang | Giữ các gói tối đa 4 MB khi không ghi được IndexedDB; `null` để không dùng. |
+
+### Giới hạn kích thước trong localStorage {#localstorage}
+
+- **Một gói có tối đa 4 MB file** (4.194.304 byte, tính nguyên file, không nén). Gói lớn hơn bị từ chối trước khi tải về (`STORE_FAILED`), và ứng dụng tiếp tục dùng gói đang có.
+- **Chừa chỗ cho nó.** Trình duyệt cho mỗi trang 10 MB localStorage. Gói đang chạy và gói kế tiếp cùng nằm ở đó và chiếm tối đa 9 MB, nên hãy giữ phần ứng dụng tự lưu ở đó dưới 1 MB.
+- **Chỉ hai gói.** Khi tải một gói mới, các gói khác bị xóa, nên gói mới nếu lỗi trong giai đoạn thử có thể quay về gói có sẵn thay vì gói trước đó.
+- **Ở đó cũng hết chỗ:** ứng dụng vẫn mở, và không gói nào được giữ.
 
 ## Tùy chọn {#options}
 
@@ -163,6 +172,6 @@ const updates = createAppUpdate({
 ## Đã kiểm thử, và giới hạn {#limits}
 
 - Unit test chạy việc chọn bản khi mở, các bước kiểm tra manifest, thư mục phát hành và việc quay lại của nó, và `createAppUpdate` với phía native và host giả: gói mới khi mở, gói chậm được giữ cho lần mở sau, file không khớp hash, gói cần ứng dụng mới hơn, gói có sẵn và kill switch, manifest bị phát lại, việc quay lại do phía native. Việc chọn bản khi mở và quay lại của plugin có unit test Rust.
-- Phương án dự phòng IndexedDB cũng có unit test: không có plugin, đĩa không ghi được, phía native hoạt động để IndexedDB trống, gói chạy từ URL `blob:` trong trang có sẵn, việc quay lại khi thiếu `markReady()` và khi mở lỗi, và các gói có liên kết ra ngoài hoặc chưa ghi đủ liên kết.
+- Phương án dự phòng IndexedDB cũng có unit test: không có plugin, đĩa không ghi được, phía native hoạt động để IndexedDB trống, gói chạy từ URL `blob:` trong trang có sẵn, việc quay lại khi thiếu `markReady()` và khi mở lỗi, các gói có liên kết ra ngoài hoặc chưa ghi đủ liên kết, và một IndexedDB mà mọi lần ghi đều lỗi (gói được giữ trong localStorage và chạy từ đó, giới hạn kích thước, localStorage đầy).
 - CI của repository stack build ứng dụng Android và iOS của renderer bench với plugin bên trong.
 - Một gói được tải trọn: file đã có trên thiết bị không được dùng lại giữa các phiên bản. Sau `markReady()` ứng dụng giữ gói đang chạy, gói trước nó và một gói đang chờ lần mở sau, và xóa các gói khác; một bản cập nhật từ store xóa tất cả.

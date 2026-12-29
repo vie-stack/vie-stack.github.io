@@ -122,11 +122,12 @@ const updates = createAppUpdate({
 ```
 
 - **When it switches.** IndexedDB is used when the native side's state cannot be read (it is then the only store for that launch), or when a bundle's files or its commit fail there: the bytes, already verified, are written to IndexedDB instead. It stays in use while it holds the bundle that runs or the next one.
+- **Where IndexedDB cannot be written, localStorage takes its place.** In a packaged app on webOS 4 (seen on an LG 55UM7300PTA, webOS 4.10, Chrome 53, a `file:` page), IndexedDB opens and reads, but every write fails with `QuotaExceededError`, even one byte. The store tries a write at launch and, when it fails (or the page has no IndexedDB), keeps the bundle in localStorage, with no setting. See [the size limit](#localstorage).
 - **How a stored bundle runs.** The native side cannot serve it, so the built-in page opens first and `boot()` puts the stored bundle in its place. Every file becomes a `blob:` URL, rewritten at the links the CLI recorded (as a mini app's chunks are), and the bundle's entry page replaces the document. Its own `boot()` then resolves in the same page.
 - **Which bundles can.** Only a bundle built with every link recorded: `hot-update build-app` and `tvs release` record the links of its `.js`, `.mjs` and `.css` files and set `blob: true` in the signed bundle. A computed `import()`, an absolute URL, or a style sheet a script names by its path (Vite's preload helper adds a lazy chunk's CSS that way: set `build.cssCodeSplit: false`) is a warning there, and such a bundle is only ever kept in the app data folder. Other files the code names by a path in a string (a `fetch`, an image `src` set at run time) load from the app as installed.
 - **The same rules.** The signature and every SHA-256 are checked before anything is kept. The launch choice, the trial, `markReady()`, `readyTimeout`, `maxStarts`, `minShell`, never going below the built-in version, failed bundles marked bad, and a store update dropping every stored bundle all work as they do on the native side. The page's own timer does the native watchdog's job.
 - **CSP.** An app with a Content-Security-Policy needs `blob:` in `script-src`, and in `style-src` and `img-src` (or `default-src`). Nothing more.
-- **Size.** About 3.4 KB gzipped on top of `./tauri`. An app that does not import it pays nothing for it.
+- **Size.** About 4.3 KB gzipped on top of `./tauri`. An app that does not import it pays nothing for it.
 
 | Option | Default | What |
 | --- | --- | --- |
@@ -135,7 +136,15 @@ const updates = createAppUpdate({
 | `native` | `tauriBridge()` | The native side tried first; `null` for IndexedDB only. |
 | `readyTimeout` | `15000` | Milliseconds a new bundle has to call `markReady()`. |
 | `maxStarts` | `2` | Launches without `markReady()` before a rollback. |
-| `name` | `"js-stack-hot-update-app"` | The database name. |
+| `name` | `"js-stack-hot-update-app"` | The database name, and the start of the localStorage keys. |
+| `localStorage` | the page's | Keeps bundles of at most 4 MB where IndexedDB cannot be written; `null` for none. |
+
+### The size limit in localStorage {#localstorage}
+
+- **A bundle may have at most 4 MB of files** (4,194,304 bytes, as they are, not compressed). A larger one is refused before it is downloaded (`STORE_FAILED`), and the app stays on the bundle it has.
+- **Leave it the room.** A browser gives a page 10 MB of localStorage. The running bundle and the next one are there together and take up to 9 MB of it, so keep what the app itself stores there under 1 MB.
+- **Two bundles only.** When a new bundle is downloaded the others are deleted, so one that then fails on trial may go back to the built-in bundle instead of the one before.
+- **No room there either:** the app starts, and no bundle is kept.
 
 ## Options {#options}
 
@@ -163,6 +172,6 @@ The object has `boot()`, `check()`, `markReady()`, `applyNow()`, `status()` and 
 ## Tested, and limits {#limits}
 
 - Unit tests run the launch choice, the manifest checks, the release folder and its rollback, and `createAppUpdate` against a fake native side and host: a new bundle at launch, a slow one kept for the next launch, a file that does not match its hash, a bundle that needs a newer app, the built-in bundle and the kill switch, a replayed manifest, a rollback by the native side. The plugin's launch choice and rollback have Rust unit tests.
-- The IndexedDB fallback has unit tests too: no plugin, a disk that cannot be written, a working native side that leaves IndexedDB empty, a bundle run from `blob:` URLs in the built-in page, the rollbacks for a missing `markReady()` and for failed starts, and bundles whose links leave them or were not all recorded.
+- The IndexedDB fallback has unit tests too: no plugin, a disk that cannot be written, a working native side that leaves IndexedDB empty, a bundle run from `blob:` URLs in the built-in page, the rollbacks for a missing `markReady()` and for failed starts, bundles whose links leave them or were not all recorded, and an IndexedDB whose writes all fail (the bundle kept in localStorage and run from it, the size limit, a full localStorage).
 - The stack repository's CI builds the renderer bench's Android and iOS apps with the plugin in.
 - A bundle is downloaded whole: files already on the device are not reused across versions. After `markReady()` an app keeps the running bundle, the one before it and one waiting for the next launch, and deletes the others; a store update deletes them all.
