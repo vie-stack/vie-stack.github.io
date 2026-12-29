@@ -8,7 +8,7 @@ The target is Chromium 68 and newer, like [`@js-stack/micro`](/micro/old-engines
 
 - The package ships syntax Chromium 68 runs and calls no built-in newer than it (`pnpm legacy`).
 - `blob:` module scripts, `import()` of a `blob:` URL, IndexedDB `getAllKeys`, `TextDecoder` and WebCrypto ECDSA are in Chromium 68. The signature check of `jsCrypto` needs `BigInt` (Chromium 67).
-- [`createAppUpdate` and `appIndexedDb`](/hot-update/apps#indexeddb) also work in an app built down to Chrome 53 (webOS 4): localStorage in place of an IndexedDB that cannot be written, and `crypto.subtle` with no `BigInt`.
+- [`createAppUpdate` and `appIndexedDb`](/hot-update/apps#indexeddb) also work in an app built down to Chrome 53 (webOS 4): localStorage in place of an IndexedDB with no room for a bundle, and `crypto.subtle` with no `BigInt`.
 
 ## What CI tests
 
