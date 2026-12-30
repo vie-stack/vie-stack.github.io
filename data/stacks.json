@@ -103,6 +103,26 @@
     "source": "https://github.com/vie-stack/stack/tree/main/packages/player"
   },
   {
+    "id": "debug",
+    "name": "debug",
+    "url": {
+      "en": "/debug/",
+      "vi": "/vi/debug/"
+    },
+    "docs": true,
+    "description": {
+      "en": "@js-stack/debug records a bug in any JavaScript app, on the web, a phone or a TV, and turns it into one report an AI coding agent can act on. Private by default: typed text is never recorded, secrets are masked.",
+      "vi": "@js-stack/debug ghi lại một lỗi trong bất kỳ ứng dụng JavaScript nào, trên web, điện thoại hay TV, và biến nó thành một báo cáo mà AI viết code có thể dùng ngay. Riêng tư theo mặc định: chữ đã gõ không được ghi, bí mật được che."
+    },
+    "tags": [
+      "Bug reports",
+      "Any JS app",
+      "TV remote",
+      "@js-stack/debug"
+    ],
+    "source": "https://github.com/vie-stack/stack/tree/main/packages/debug"
+  },
+  {
     "id": "nativescript",
     "name": "nativescript",
     "url": {

@@ -4,7 +4,7 @@ The vie-stack organisation's homepage, https://vie-stack.github.io/: one card pe
 gallery of every stack's apps at `/apps`, and the docs of the stack repository's packages at
 the site root: `@js-stack/micro` at `/micro/`, `@js-stack/hot-update` at `/hot-update/`,
 `@js-stack/api` at `/api/`, `@js-stack/player` at `/player/`, `@vie-stack/nativescript` at
-`/nativescript/` and `@vie-stack/cli` at `/cli/`.
+`/nativescript/`, `@vie-stack/cli` at `/cli/` and `@js-stack/debug` at `/debug/`.
 English, and Vietnamese under `/vi/`; light and dark.
 
 GitHub Pages serves the `main` branch as it is (Settings > Pages: Deploy from a branch, `main`,
@@ -57,7 +57,7 @@ Add an entry to `data/stacks.json`:
 ```
 
 `url` is one path, or one per language. A stack whose `url` is its docs built here (`docs/`) sets
-`"docs": true`: its button reads "Docs" instead of "Open" (`@js-stack/micro`, `@js-stack/hot-update`, `@js-stack/api`, `@js-stack/player`, `@vie-stack/nativescript` and `@vie-stack/cli` each have such a card). `logo` (a square image), `tags` and `source` are optional;
+`"docs": true`: its button reads "Docs" instead of "Open" (`@js-stack/micro`, `@js-stack/hot-update`, `@js-stack/api`, `@js-stack/player`, `@vie-stack/nativescript`, `@vie-stack/cli` and `@js-stack/debug` each have such a card). `logo` (a square image), `tags` and `source` are optional;
 without a logo the card shows the name's first letters.
 
 ### Add an app
@@ -101,8 +101,8 @@ The query string and the `#fragment` are kept.
 ## Docs
 
 `docs/en/micro/`, `docs/en/hot-update/`, `docs/en/api/`, `docs/en/player/`,
-`docs/en/nativescript/` and `docs/en/cli/` hold the docs of `@js-stack/micro`, `@js-stack/hot-update`,
-`@js-stack/api`, `@js-stack/player`, `@vie-stack/nativescript` and `@vie-stack/cli`, and `docs/vi/` their Vietnamese translation. `docs/<lang>/<path>.md` becomes the page `/<path>` (English) or
+`docs/en/nativescript/`, `docs/en/cli/` and `docs/en/debug/` hold the docs of `@js-stack/micro`, `@js-stack/hot-update`,
+`@js-stack/api`, `@js-stack/player`, `@vie-stack/nativescript`, `@vie-stack/cli` and `@js-stack/debug`, and `docs/vi/` their Vietnamese translation. `docs/<lang>/<path>.md` becomes the page `/<path>` (English) or
 `/vi/<path>`; an `index.md` is its folder's page (`docs/en/micro/index.md` is `/micro/`). All docs pages share one sidebar, one group per top
 folder.
 The pages are the long form of the package READMEs in vie-stack/stack: a change to an API, an
