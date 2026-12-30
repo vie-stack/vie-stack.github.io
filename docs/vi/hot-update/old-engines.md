@@ -7,7 +7,8 @@ order: 13
 Mục tiêu là Chromium 68 trở lên, giống [`@js-stack/micro`](/micro/old-engines):
 
 - Package dùng cú pháp Chromium 68 chạy được và không gọi built-in nào mới hơn (`pnpm legacy`).
-- Module script `blob:`, `import()` một URL `blob:`, `getAllKeys` của IndexedDB, `TextDecoder` và ECDSA của WebCrypto đều có trong Chromium 68. `jsCrypto` cần `BigInt` (Chromium 67).
+- Module script `blob:`, `import()` một URL `blob:`, `getAllKeys` của IndexedDB, `TextDecoder` và ECDSA của WebCrypto đều có trong Chromium 68. Việc kiểm tra chữ ký của `jsCrypto` cần `BigInt` (Chromium 67).
+- [`createAppUpdate` và `appIndexedDb`](/hot-update/apps#indexeddb) cũng chạy trong ứng dụng build xuống Chrome 53 (webOS 4): localStorage thay cho IndexedDB không đủ chỗ cho một gói, và `crypto.subtle` khi không có `BigInt`.
 
 ## CI kiểm tra gì
 

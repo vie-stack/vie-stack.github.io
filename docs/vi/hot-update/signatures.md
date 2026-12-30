@@ -14,7 +14,7 @@ Trong ứng dụng, `webCrypto()` dùng `crypto.subtle`. Chromium chỉ có nó 
 
 ## Bản dự phòng bằng JavaScript
 
-Truyền `crypto: jsCrypto` từ `@js-stack/hot-update/js-crypto`: SHA-256 và kiểm tra P-256 bằng JavaScript, khoảng 1.9 KB. Nó cần `BigInt`, có từ Chromium 67. `webCrypto() || jsCrypto` dùng của engine khi có:
+Truyền `crypto: jsCrypto` từ `@js-stack/hot-update/js-crypto`: SHA-256 và kiểm tra P-256 bằng JavaScript, khoảng 2.1 KB. `webCrypto() || jsCrypto` dùng của engine khi có:
 
 ```ts
 import { createHotUpdate, webCrypto } from "@js-stack/hot-update";
@@ -25,6 +25,8 @@ const updates = createHotUpdate({
   crypto: webCrypto() || jsCrypto,
 });
 ```
+
+Nó kiểm tra chữ ký bằng `BigInt`, có từ Chromium 67. Import nó an toàn trên mọi engine: trên engine cũ hơn mà có `crypto.subtle` (webOS 4, Chrome 53), `webCrypto() || jsCrypto` không bao giờ cần đến nó. Khi không có cả hai, `verify` của nó lỗi `NO_CRYPTO`: chữ ký không kiểm tra được không bao giờ được coi là đúng, không bản cập nhật nào được tải về, và ứng dụng tiếp tục với phiên bản đang có.
 
 Bản dự phòng được kiểm thử với chữ ký do Node tạo, và ví dụ chạy được với nó (`?jscrypto`).
 
