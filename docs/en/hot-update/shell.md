@@ -54,6 +54,7 @@ if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
 | `app` | `string` | The mini app's federation name, as registered in the host. Required. |
 | `url` | `string` | Its release folder on the CDN: `<url><channel>.json` and `<url>files/…`. Required. |
 | `builtin` | `string` | Its built-in release folder in the store package (relative to the page or absolute): `<builtin>builtin.json` and `<builtin>files/…`. Required. |
+| `filesDir` | `string` | The name of the folder of files in both: the `--files-dir` of the CLI. One plain folder name. Default `"files"`. |
 | `publicKeys` | `Record<string, PublicKeyJwk>` | The keys releases may be signed with, by key id. Two during a [key rotation](/hot-update/keys#rotation). Required. |
 | `shellVersion` | `string` | This store package's version, compared with a release's `minShell` (semver). Required. |
 | `channel` | `string` | The channel to follow. Default `"production"`. |

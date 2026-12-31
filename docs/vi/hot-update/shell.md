@@ -54,6 +54,7 @@ if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
 | `app` | `string` | Tên federation của mini app, như đã đăng ký trong host. Bắt buộc. |
 | `url` | `string` | Thư mục phát hành của nó trên CDN: `<url><channel>.json` và `<url>files/…`. Bắt buộc. |
 | `builtin` | `string` | Thư mục bản có sẵn trong gói trên store (tương đối với trang hoặc tuyệt đối): `<builtin>builtin.json` và `<builtin>files/…`. Bắt buộc. |
+| `filesDir` | `string` | Tên thư mục chứa file ở cả hai nơi: `--files-dir` của CLI. Một tên thư mục đơn. Mặc định `"files"`. |
 | `publicKeys` | `Record<string, PublicKeyJwk>` | Các khoá có thể dùng để ký bản phát hành, theo id khoá. Hai khoá trong lúc [xoay vòng khoá](/hot-update/keys#rotation). Bắt buộc. |
 | `shellVersion` | `string` | Phiên bản của gói trên store này, so với `minShell` của bản phát hành (semver). Bắt buộc. |
 | `channel` | `string` | Kênh theo dõi. Mặc định `"production"`. |
