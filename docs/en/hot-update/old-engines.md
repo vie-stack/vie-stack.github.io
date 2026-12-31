@@ -47,6 +47,36 @@ const updates = createHotUpdate({
 - **Give each kind of app a release folder of its own.** An app without `scriptRemotes()` refuses a plain script release, and one with it refuses an ES module release (`BAD_MANIFEST`), before a file is downloaded. The version that runs stays.
 - **The signature check uses `crypto.subtle`**, which Chrome 53 has in `file:` pages. Where a page has none, pass [`crypto: webCrypto() || jsCrypto`](/hot-update/signatures).
 
+### Compiled code kept between launches {#cached-scripts}
+
+Chromium stores the compiled code of a script beside its entry in the HTTP cache. A script from a `blob:` or `file:` URL, `eval` or a script's own text has no such entry, so it is compiled at every launch. `cachedScripts()` runs the remote entry from its URL on the CDN instead, out of the HTTP cache:
+
+```ts
+import { cachedScripts } from "@js-stack/hot-update/cached-script";
+
+const url = "https://cdn.example.com/news/";
+const updates = createHotUpdate({
+  // ...as above, without `moduleEnv: scriptRemotes()`
+  url,
+  ...cachedScripts({ url }),
+});
+```
+
+In a desktop Chromium 53, with a remote entry of 1.27 MB, compiling it took 171 to 200 ms at each launch from `blob:`, and 17 to 25 ms from the third launch on with `cachedScripts()`. The rest of a launch does not change. It has not run on a TV yet: whether packaged apps there keep an HTTP cache decides the gain.
+
+- **The checks stay.** The signature, and the stored copy of every file, are checked as before. The script tag has the signed SHA-256 as its `integrity`: the engine runs those bytes or none.
+- **It needs no network at a launch.** The download puts the file in the HTTP cache. When the engine dropped it, has other bytes, or does not give the script in time, the stored copy runs in that launch, and the file is put in the cache again later. The built-in copy gains too when its version is on the CDN.
+- **The CDN** must serve `files/` with `Access-Control-Allow-Origin` and a `max-age` of a day or more (`Cache-Control: public, max-age=31536000, immutable`). With less, the stored copy runs.
+- **The CSP** needs the CDN in `script-src`: `hot-update csp --cdn <origin> --cached-scripts`.
+- **Build the mini app with this version of `@js-stack/micro` or newer.** An older build runs from the stored copy.
+- The engine stores the compiled code at the second launch of a version, when it comes within three days of the first, and uses it from the next one on.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `url` | (required) | The release folder on the CDN: the `url` of `createHotUpdate`. |
+| `timeout` | `1500` | Milliseconds the script has to come from the HTTP cache; then the stored copy runs. |
+| `warmAfter` | `10000` | Milliseconds after a stored copy ran at which its file is put in the HTTP cache. |
+
 ### Where IndexedDB has no room {#local-storage}
 
 A packaged app on webOS 4 refuses IndexedDB writes over a size that changes from run to run. `localStorageFallback()` keeps versions in the same database as `indexedDbStore()` until a write fails or gets no answer in time. It then goes on in localStorage, for good. The versions in use are copied and read back before IndexedDB is emptied, so the running one is not lost.
@@ -75,7 +105,9 @@ The example in headless Chrome (current version):
 - the JavaScript crypto,
 - both versions under the CSP of `hot-update csp`.
 
-For webOS 4, the example built with `preset: "webos4"` and opened from `file:` in headless Chrome without the built-ins Chrome 53 lacks: every script parses as ES2016 (so none has an `import()`), a stored version runs from IndexedDB, and from localStorage where IndexedDB refuses the writes, and a changed file is refused. An update taken [during the start](/hot-update/launch#at-start) runs in that start, or in the next one when the CDN is slow, and `jsCrypto` verifies without `crypto.subtle`. The same check passes in a desktop Chromium 53; it has not run on a TV yet.
+For webOS 4, the example built with `preset: "webos4"` and opened from `file:` in headless Chrome without the built-ins Chrome 53 lacks: every script parses as ES2016 (so none has an `import()`), a stored version runs from IndexedDB, and from localStorage where IndexedDB refuses the writes, and a changed file is refused. A version whose script throws, a newer built-in version with no network, the way back to it, and a script from the HTTP cache are checked too. An update taken [during the start](/hot-update/launch#at-start) runs in that start, or in the next one when the CDN is slow, and `jsCrypto` verifies without `crypto.subtle`. The same check passes in a desktop Chromium 53.
+
+A packaged app on a webOS 4.10 TV ran the download, an update during the start, the next start, no network, a wrong key, a changed byte, a remote that throws and one that never shows its first screen. There, checking the signature with `crypto.subtle` took 13 ms, then 5 to 6 ms, and the SHA-256 of 989 KB 7 to 9 ms. With `jsCrypto` they took 158 ms, then 68 to 105 ms, and 313 to 368 ms.
 
 ## What only a real device can confirm
 

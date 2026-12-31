@@ -26,7 +26,7 @@ const updates = createHotUpdate({
 });
 ```
 
-It needs no `BigInt`, so it runs on webOS 4 (Chrome 53) too. A signature check is work for the main thread: a few milliseconds on a laptop, more on a TV (not measured on one yet).
+It needs no `BigInt`, so it runs on webOS 4 (Chrome 53) too. A signature check is work for the main thread: a few milliseconds on a laptop, 68 to 158 ms on a webOS 4.10 TV.
 
 The fallback is tested against signatures made by Node, and the example runs with it (`?jscrypto`).
 

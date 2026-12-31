@@ -161,7 +161,7 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
   <span class="c">// …</span>
   crypto: webCrypto() || jsCrypto,
 });</code></pre>
-<p>Nó không cần <code>BigInt</code>, nên chạy được cả trên webOS 4 (Chrome 53). Việc kiểm tra chữ ký chạy trên luồng chính: vài mili giây trên laptop, lâu hơn trên TV (chưa đo trên TV).</p>
+<p>Nó không cần <code>BigInt</code>, nên chạy được cả trên webOS 4 (Chrome 53). Việc kiểm tra chữ ký chạy trên luồng chính: vài mili giây trên laptop, 68 đến 158 ms trên một TV webOS 4.10.</p>
 <p>Bản dự phòng được kiểm thử với chữ ký do Node tạo, và ví dụ chạy được với nó (<code>?jscrypto</code>).</p>
 <h2 id="khong-co-crypto-nao"><a class="anchor" href="#khong-co-crypto-nao">Không có crypto nào</a></h2>
 <p>Bản có sẵn vẫn chạy (nó đi kèm gói trên store), không qua kiểm tra, và cập nhật bị tắt (<code>NO_CRYPTO</code>).</p>

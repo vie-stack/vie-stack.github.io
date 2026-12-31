@@ -26,7 +26,7 @@ const updates = createHotUpdate({
 });
 ```
 
-Nó không cần `BigInt`, nên chạy được cả trên webOS 4 (Chrome 53). Việc kiểm tra chữ ký chạy trên luồng chính: vài mili giây trên laptop, lâu hơn trên TV (chưa đo trên TV).
+Nó không cần `BigInt`, nên chạy được cả trên webOS 4 (Chrome 53). Việc kiểm tra chữ ký chạy trên luồng chính: vài mili giây trên laptop, 68 đến 158 ms trên một TV webOS 4.10.
 
 Bản dự phòng được kiểm thử với chữ ký do Node tạo, và ví dụ chạy được với nó (`?jscrypto`).
 

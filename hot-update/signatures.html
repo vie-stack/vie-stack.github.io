@@ -161,7 +161,7 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
   <span class="c">// …</span>
   crypto: webCrypto() || jsCrypto,
 });</code></pre>
-<p>It needs no <code>BigInt</code>, so it runs on webOS 4 (Chrome 53) too. A signature check is work for the main thread: a few milliseconds on a laptop, more on a TV (not measured on one yet).</p>
+<p>It needs no <code>BigInt</code>, so it runs on webOS 4 (Chrome 53) too. A signature check is work for the main thread: a few milliseconds on a laptop, 68 to 158 ms on a webOS 4.10 TV.</p>
 <p>The fallback is tested against signatures made by Node, and the example runs with it (<code>?jscrypto</code>).</p>
 <h2 id="without-any-crypto"><a class="anchor" href="#without-any-crypto">Without any crypto</a></h2>
 <p>The built-in copy still runs (it comes with the store package), unchecked, and updates are off (<code>NO_CRYPTO</code>).</p>
