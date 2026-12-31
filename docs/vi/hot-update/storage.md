@@ -19,6 +19,8 @@ Các phiên bản được giữ trong **IndexedDB**: một database, `js-stack-
 
 ## Dọn dẹp
 
+Một lần tải bị ngắt giữa chừng (mất mạng, ứng dụng bị đóng) không ảnh hưởng đến phiên bản đang chạy, và lần kiểm tra sau chỉ tải những file còn thiếu. Phần đã tải được giữ lại cho đến khi kênh trỏ tới phiên bản khác.
+
 Sau `markReady()` và sau mỗi lần tải về, các phiên bản không phải đang dùng, đang chờ hay tốt gần nhất bị xoá, rồi đến các file không phiên bản nào đã lưu còn dùng.
 
 ## Dung lượng
