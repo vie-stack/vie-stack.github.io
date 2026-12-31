@@ -14,9 +14,13 @@ At each launch, before the mini app loads, `decideLaunch` (exported and pure) pi
 <li><div class="box"><b>Otherwise</b><span>the active stored version, or the built-in copy when nothing is stored. The launch of a stored version is counted until <code>markReady()</code>.</span></div></li>
 </ol>
 
-At load, the stored version's manifest signature and every file's SHA-256 are checked again (`verifyOnLaunch`, on by default). If that fails (a corrupted store), the version is marked bad and the built-in copy runs in the same launch.
+At load, the stored version's manifest signature and every file's SHA-256 are checked again (`verifyOnLaunch`, on by default). If that fails (a changed or damaged copy), the version is marked bad and the built-in copy runs in the same launch.
 
 The same happens when the version's code throws while it loads: when the remote entry runs, in its `init()`, or when the `./entry` module does. No reload is needed. A version that loads and fails later (it never shows its first screen) is what `markReady()` is for.
+
+### A store that does not answer {#store-failed}
+
+When the store does not give the version (IndexedDB does not answer, a file is missing), that says nothing about the version. The built-in copy runs in that launch only (`rolledBack.reason: "store-failed"`), the version is not marked bad, and the next launch tries it again. After 3 such launches in a row it is dropped, and the next check downloads it again.
 
 ## The built-in version is the floor
 
@@ -56,7 +60,7 @@ interface Launch {
   rolledBack?: {
     from: string;
     to: string | null;
-    reason: "not-ready" | "failed-starts" | "load-failed" | "killed";
+    reason: "not-ready" | "failed-starts" | "load-failed" | "store-failed" | "killed";
   };
   // Set when a downloaded version became active at this launch.
   applied?: string;
