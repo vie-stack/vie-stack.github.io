@@ -42,3 +42,9 @@ The CLI checks all of it (see [Mini app build](/hot-update/mini-app-build)):
 - `base: "./"`, `build.modulePreload: false`, `build.cssCodeSplit: false`.
 
 An `import()` with a computed specifier is left as it is; it cannot reach a file of the release unverified, for the reason above. The CLI lists them as warnings.
+
+## A damaged answer in a cache {#damaged-cache}
+
+A CDN may once answer a file with damaged bytes and let it be kept for a year. A file that is refused, or does not come, is therefore asked for once more with a query on its URL (`?fresh=<random>`), which no cache has seen. A good file is asked for once, by its own URL.
+
+Chromium before 64 has no `cache` option for `fetch`, so there the channel is asked for with such a query at every check: an old copy cannot hide a new version. The CDN must answer a URL with a query it does not know as it answers the URL without it.

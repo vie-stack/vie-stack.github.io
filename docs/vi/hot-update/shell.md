@@ -64,7 +64,7 @@ if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
 | `checkOnStart` | `boolean \| number` | Kiểm tra cập nhật ngay sau `start()` (`true`), sau ngần ấy mili giây, hoặc chỉ khi bạn gọi `check()` (`false`). Mặc định `true`. |
 | `crypto` | `HotCrypto` | Kiểm tra SHA-256 và chữ ký. Mặc định `webCrypto()` (`crypto.subtle` của engine); `jsCrypto` từ `@js-stack/hot-update/js-crypto` khi không có nó. |
 | `store` | `HotStore` | Nơi giữ các phiên bản. Mặc định `indexedDbStore()` (database `js-stack-hot-update`); [`localStorageFallback()`](/hot-update/old-engines#local-storage) khi nó không đủ chỗ. |
-| `read` | `(url) => Promise<Uint8Array>` | Đọc một URL. Mặc định `readUrl`: `fetch` (`cache: "no-store"`), hoặc `XMLHttpRequest` cho URL `file:` (ứng dụng đóng gói). |
+| `read` | `(url, fresh?) => Promise<Uint8Array>` | Đọc một URL. Mặc định `readUrl`: `fetch` (`cache: "no-store"`), hoặc `XMLHttpRequest` cho URL `file:` (ứng dụng đóng gói). Với `fresh` thì không cache nào được trả lời: `readUrl` thêm một query vào URL. Hàm của riêng bạn cũng phải làm vậy. |
 | `verifyOnLaunch` | `boolean` | Băm lại mọi file đã lưu ở mỗi lần mở trước khi chạy (bắt được kho lưu bị hỏng). Mặc định `true`. |
 | `reload` | `() => void` | Cách `applyNow()` khởi động lại ứng dụng. Mặc định `location.reload()`. |
 | `onStatus` | `(status: HotUpdateStatus) => void` | Được gọi ở mỗi lần đổi trạng thái (xem [Trạng thái và lỗi](/hot-update/statuses)). |
