@@ -6,7 +6,7 @@ order: 16
 
 `@js-stack/hot-update/tauri` cập nhật **toàn bộ gói web** của một ứng dụng mà [`tvs`](/cli/) build cho macOS, Windows, Linux, Android và iOS (Tauri 2), giữa hai lần phát hành lên store. Các mini app của một ứng dụng TV dùng [shell](/hot-update/shell); cả hai dùng chung khóa, chữ ký, kênh, rollout và kill switch.
 
-Nó là tùy chọn: `hotUpdate` trong `tvs.config.ts` thêm một plugin native nhỏ vào ứng dụng, và trang import `@js-stack/hot-update/tauri` (khoảng 4.3 KB min+gzip). Ứng dụng không có hai thứ đó thì không chứa chút code nào của nó.
+Nó là tùy chọn: `hotUpdate` trong `tvs.config.ts` thêm một plugin native nhỏ vào ứng dụng, và trang import `@js-stack/hot-update/tauri` (khoảng 4.5 KB min+gzip). Ứng dụng không có hai thứ đó thì không chứa chút code nào của nó.
 
 ## Một lần mở ứng dụng diễn ra thế nào {#launch}
 
