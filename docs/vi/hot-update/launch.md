@@ -7,6 +7,7 @@ order: 7
 Ở mỗi lần mở, trước khi mini app được nạp, `decideLaunch` (thuần, được export) chọn cái sẽ chạy:
 
 <ol class="steps">
+<li><div class="box"><b>Phiên bản đã lưu không mới hơn bản có sẵn bị bỏ</b><span>cùng các file của nó: một bản cập nhật từ store đã mang tới bản mới hơn. Việc này không cần mạng.</span></div></li>
 <li><div class="box"><b>Công tắc ngắt đang bật</b><span>(thấy trong manifest gần nhất): bản có sẵn.</span></div></li>
 <li><div class="box"><b>Có phiên bản đang chờ</b><span>(tải về ở lần mở trước) trở thành phiên bản đang dùng, với 0 lần mở lỗi.</span></div></li>
 <li><div class="box"><b>Phiên bản đang dùng bị lỗi</b><span>nó trễ <code>readyTimeout</code> ở lần mở trước, hoặc được mở <code>maxFailedStarts</code> lần (2) liên tiếp mà không có <code>markReady()</code>: ứng dụng bị crash, treo hoặc bị đóng trước khi chạy được. Nó bị đánh dấu hỏng, và phiên bản tốt gần nhất chạy nếu vẫn còn lưu, nếu không thì bản có sẵn.</span></div></li>
@@ -14,6 +15,12 @@ order: 7
 </ol>
 
 Khi nạp, chữ ký manifest của phiên bản đã lưu và SHA-256 của mọi file được kiểm tra lại (`verifyOnLaunch`, bật mặc định). Nếu thất bại (kho lưu bị hỏng), phiên bản bị đánh dấu hỏng và bản có sẵn chạy ngay trong lần mở đó.
+
+Cũng như vậy khi mã của phiên bản ném lỗi lúc nạp: khi remote entry chạy, trong `init()` của nó, hoặc khi module `./entry` chạy. Không cần tải lại trang. Phiên bản nạp được rồi mới lỗi (không bao giờ hiện màn hình đầu tiên) là việc của `markReady()`.
+
+## Bản có sẵn là mức thấp nhất
+
+Thiết bị không bao giờ chạy phiên bản cũ hơn phiên bản trong gói store của nó: kể cả phiên bản còn lưu từ trước khi cập nhật store, hay phiên bản mà kênh chỉ tới. Phiên bản được so sánh như số (`3` mới hơn `2.1.0`, bản thử trước cũ hơn bản chính thức). Hai phiên bản không phải là số, như mã hash của commit, không có thứ tự: chỉ phiên bản giống hệt mới bị bỏ.
 
 ## Phiên bản hỏng
 
