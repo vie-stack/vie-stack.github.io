@@ -62,7 +62,7 @@ const updates = createHotUpdate({
 });
 ```
 
-Trong Chromium 53 trên máy tính, với remote entry 1,27 MB, việc biên dịch mất 171 đến 200 ms ở mỗi lần mở từ `blob:`, và 17 đến 25 ms từ lần mở thứ ba với `cachedScripts()`. Phần còn lại của lần mở không đổi. Nó chưa được chạy trên TV: mức lợi tuỳ vào việc ứng dụng đóng gói ở đó có giữ HTTP cache hay không.
+Trong Chromium 53 trên máy tính, với remote entry 1,27 MB, việc biên dịch mất 127 ms ở mỗi lần mở từ `blob:`, và 10 ms từ lần mở thứ ba với `cachedScripts()` (trung vị của 9 lần mở). Màn hình đầu tiên hiện sau 1406 ms thay vì 1456 ms: phần còn lại của lần mở không đổi, nên hãy đo trên ứng dụng của bạn. Nó chưa được chạy trên TV: mức lợi tuỳ vào việc ứng dụng đóng gói ở đó có giữ HTTP cache hay không.
 
 - **Các bước kiểm tra vẫn như cũ.** Chữ ký, và bản đã lưu của từng file, được kiểm tra như trước. Thẻ script mang SHA-256 đã ký trong `integrity`: engine chỉ chạy đúng các byte đó, hoặc không chạy gì.
 - **Lúc mở không cần mạng.** Lần tải về đã đặt file vào HTTP cache. Khi engine đã bỏ file, có các byte khác, hoặc không đưa script kịp, bản đã lưu chạy trong lần mở đó, và file được đặt lại vào cache sau đó. Bản có sẵn cũng được lợi khi phiên bản của nó có trên CDN.

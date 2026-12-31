@@ -62,7 +62,7 @@ const updates = createHotUpdate({
 });
 ```
 
-In a desktop Chromium 53, with a remote entry of 1.27 MB, compiling it took 171 to 200 ms at each launch from `blob:`, and 17 to 25 ms from the third launch on with `cachedScripts()`. The rest of a launch does not change. It has not run on a TV yet: whether packaged apps there keep an HTTP cache decides the gain.
+In a desktop Chromium 53, with a remote entry of 1.27 MB, compiling it took 127 ms at each launch from `blob:`, and 10 ms from the third launch on with `cachedScripts()` (medians of 9 launches). The first screen came after 1406 ms in place of 1456 ms: the rest of a launch does not change, so measure yours. It has not run on a TV yet: whether packaged apps there keep an HTTP cache decides the gain.
 
 - **The checks stay.** The signature, and the stored copy of every file, are checked as before. The script tag has the signed SHA-256 as its `integrity`: the engine runs those bytes or none.
 - **It needs no network at a launch.** The download puts the file in the HTTP cache. When the engine dropped it, has other bytes, or does not give the script in time, the stored copy runs in that launch, and the file is put in the cache again later. The built-in copy gains too when its version is on the CDN.
