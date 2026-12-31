@@ -46,10 +46,11 @@ The shell's `builtin` option points at it (`"./builtin/news/"`).
 hot-update keygen  --out <dir> [--key-id <id>]
 hot-update build   --dir <built mini app> --out <release folder> --version <v>
                    [--channel <name>] [--rollout <0-100>] [--kill-switch] [--min-shell <v>]
-                   [--app <name>] [--key-id <id>] [--key-file <file>]
+                   [--app <name>] [--files-dir <name>] [--key-id <id>] [--key-file <file>]
 hot-update publish --out <release folder> --channel <name> --version <v>
                    [--rollout <0-100>] [--kill-switch] [--key-id <id>] [--key-file <file>]
 hot-update verify  --out <release folder> --channel <name> --public-key <file>
+                   [--files-dir <name>]
 hot-update csp     --cdn <origin> [--html <built index.html>]
 ```
 
@@ -72,6 +73,8 @@ Upload it as it is; keep old `files/`, devices may still need them.
 <out>/versions/<version>.json   each built version, unsigned (publish signs it for a channel)
 <out>/<channel>.json            the signed channel manifests: short cache (no-cache)
 ```
+
+**Another name for `files/`:** build with `--files-dir <name>` (`filesDir` of `buildRelease`), the CDN's releases and the built-in copy alike, and give the same name to `createHotUpdate({ filesDir })`, to `cachedScripts({ filesDir })` and to `hot-update verify --files-dir`. It is one folder name of letters, digits, `.`, `_` and `-`. The name is not in the manifest: to an app with another one the files are missing (`DOWNLOAD_FAILED`), so the version it has runs on, and the new one is not marked bad. Whole-bundle releases (`build-app`) always use `files/`.
 
 Serve it with **CORS** (`Access-Control-Allow-Origin`) for the shell's origin. `file://` pages and packaged apps send `Origin: null`; `*` is simplest, the files are public.
 
