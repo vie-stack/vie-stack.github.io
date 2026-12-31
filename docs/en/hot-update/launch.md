@@ -7,6 +7,7 @@ order: 7
 At each launch, before the mini app loads, `decideLaunch` (exported and pure) picks what runs:
 
 <ol class="steps">
+<li><div class="box"><b>Stored versions that are not newer than the built-in one are dropped</b><span>with their files: a store update brought the newer copy. It needs no network.</span></div></li>
 <li><div class="box"><b>Kill switch on</b><span>(seen in the last manifest): the built-in version.</span></div></li>
 <li><div class="box"><b>A pending version</b><span>(downloaded in an earlier launch) becomes the active one, with 0 failed starts.</span></div></li>
 <li><div class="box"><b>The active version failed</b><span>it missed its <code>readyTimeout</code> in the last launch, or was launched <code>maxFailedStarts</code> times (2) in a row without <code>markReady()</code>: the app crashed, hung or was closed before it worked. It is marked bad, and the last good version runs if it is still stored, else the built-in one.</span></div></li>
@@ -14,6 +15,12 @@ At each launch, before the mini app loads, `decideLaunch` (exported and pure) pi
 </ol>
 
 At load, the stored version's manifest signature and every file's SHA-256 are checked again (`verifyOnLaunch`, on by default). If that fails (a corrupted store), the version is marked bad and the built-in copy runs in the same launch.
+
+The same happens when the version's code throws while it loads: when the remote entry runs, in its `init()`, or when the `./entry` module does. No reload is needed. A version that loads and fails later (it never shows its first screen) is what `markReady()` is for.
+
+## The built-in version is the floor
+
+A device never runs a version older than the one in its store package: neither one it kept from before a store update, nor one a channel names. Versions are compared as numbers (`3` is newer than `2.1.0`, a pre-release is older than its release). Two that are not numbers, such as a commit's hash, have no order: only the same one is dropped.
 
 ## Bad versions
 

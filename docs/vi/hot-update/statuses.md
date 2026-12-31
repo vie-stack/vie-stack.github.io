@@ -46,7 +46,7 @@ createHotUpdate({
 | `DOWNLOAD_FAILED` | Manifest hoặc một file không tải được (mất mạng, lỗi HTTP, CORS). |
 | `NO_CRYPTO` | Không có `crypto.subtle` và không có tuỳ chọn `crypto`, hoặc `jsCrypto` trên engine không có `BigInt`. Cập nhật bị tắt; bản có sẵn chạy, chữ ký của nó không được kiểm tra. |
 | `STORE_FAILED` | IndexedDB lỗi (không có, đầy, hỏng). Cập nhật bị tắt; bản có sẵn chạy. Với [`appIndexedDb()`](/hot-update/apps#localstorage): không giữ được một gói (trên 4 MB trong localStorage, hoặc hết chỗ). |
-| `LOAD_FAILED` | Một phiên bản đã lưu không tạo thành module được (thiếu file trong kho lưu). Nó bị đánh dấu hỏng; bản có sẵn chạy ngay trong lần mở đó. |
+| `LOAD_FAILED` | Một phiên bản đã lưu không tạo thành module được (thiếu file trong kho lưu), hoặc mã của nó ném lỗi lúc nạp. Nó bị đánh dấu hỏng; bản có sẵn chạy ngay trong lần mở đó. |
 | `UNVERIFIED_LOAD` | Runtime federation yêu cầu một file của bản phát hành theo URL (script hoặc link) thay vì từ các byte đã kiểm tra. |
 
 Khi chính mini app không nạp được, cách xử lý `MicroError` thông thường của host được áp dụng (`LOAD_FAILED`, các bản dự phòng của `@js-stack/micro`: xem [Lỗi](/micro/errors)).

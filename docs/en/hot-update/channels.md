@@ -36,7 +36,7 @@ pnpm exec hot-update publish --out release/news --channel production --version 1
 
 Devices that see it stop updating and run the built-in copy from their next launch (status `killed`), until a manifest without it is published.
 
-Pointing a channel at the built-in version's number sends devices back to the built-in copy without the kill switch.
+Pointing a channel at the built-in version's number sends devices back to the built-in copy without the kill switch. So does an older version than the built-in one.
 
 ## Compat: what needs a store update {#compat}
 

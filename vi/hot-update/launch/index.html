@@ -148,15 +148,19 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
 <div class="kicker">@js-stack/hot-update</div>
 <h1>Chọn phiên bản khi mở ứng dụng</h1>
 <p class="standfirst">Mỗi lần mở chọn bản có sẵn, phiên bản đang chờ, đang dùng hay tốt gần nhất thế nào, và khi nào một phiên bản bị quay lại.</p>
-<details class="mobile-toc"><summary>Trong trang này</summary><ul><li class="l2"><a href="#phien-ban-hong">Phiên bản hỏng</a></li><li class="l2"><a href="#launch-cho-biet-gi">launch() cho biết gì</a></li><li class="l2"><a href="#bo-dem-gio-san-sang">Bộ đếm giờ sẵn sàng</a></li><li class="l2"><a href="#dien-bien-cua-mot-lan-cap-nhat">Diễn biến của một lần cập nhật</a></li></ul></details>
+<details class="mobile-toc"><summary>Trong trang này</summary><ul><li class="l2"><a href="#ban-co-san-la-muc-thap-nhat">Bản có sẵn là mức thấp nhất</a></li><li class="l2"><a href="#phien-ban-hong">Phiên bản hỏng</a></li><li class="l2"><a href="#launch-cho-biet-gi">launch() cho biết gì</a></li><li class="l2"><a href="#bo-dem-gio-san-sang">Bộ đếm giờ sẵn sàng</a></li><li class="l2"><a href="#dien-bien-cua-mot-lan-cap-nhat">Diễn biến của một lần cập nhật</a></li></ul></details>
 <p>Ở mỗi lần mở, trước khi mini app được nạp, <code>decideLaunch</code> (thuần, được export) chọn cái sẽ chạy:</p>
 <ol class="steps">
+<li><div class="box"><b>Phiên bản đã lưu không mới hơn bản có sẵn bị bỏ</b><span>cùng các file của nó: một bản cập nhật từ store đã mang tới bản mới hơn. Việc này không cần mạng.</span></div></li>
 <li><div class="box"><b>Công tắc ngắt đang bật</b><span>(thấy trong manifest gần nhất): bản có sẵn.</span></div></li>
 <li><div class="box"><b>Có phiên bản đang chờ</b><span>(tải về ở lần mở trước) trở thành phiên bản đang dùng, với 0 lần mở lỗi.</span></div></li>
 <li><div class="box"><b>Phiên bản đang dùng bị lỗi</b><span>nó trễ <code>readyTimeout</code> ở lần mở trước, hoặc được mở <code>maxFailedStarts</code> lần (2) liên tiếp mà không có <code>markReady()</code>: ứng dụng bị crash, treo hoặc bị đóng trước khi chạy được. Nó bị đánh dấu hỏng, và phiên bản tốt gần nhất chạy nếu vẫn còn lưu, nếu không thì bản có sẵn.</span></div></li>
 <li><div class="box"><b>Còn lại</b><span>phiên bản đã lưu đang dùng, hoặc bản có sẵn khi chưa lưu gì. Lần mở của một phiên bản đã lưu được đếm cho tới khi có <code>markReady()</code>.</span></div></li>
 </ol>
 <p>Khi nạp, chữ ký manifest của phiên bản đã lưu và SHA-256 của mọi file được kiểm tra lại (<code>verifyOnLaunch</code>, bật mặc định). Nếu thất bại (kho lưu bị hỏng), phiên bản bị đánh dấu hỏng và bản có sẵn chạy ngay trong lần mở đó.</p>
+<p>Cũng như vậy khi mã của phiên bản ném lỗi lúc nạp: khi remote entry chạy, trong <code>init()</code> của nó, hoặc khi module <code>./entry</code> chạy. Không cần tải lại trang. Phiên bản nạp được rồi mới lỗi (không bao giờ hiện màn hình đầu tiên) là việc của <code>markReady()</code>.</p>
+<h2 id="ban-co-san-la-muc-thap-nhat"><a class="anchor" href="#ban-co-san-la-muc-thap-nhat">Bản có sẵn là mức thấp nhất</a></h2>
+<p>Thiết bị không bao giờ chạy phiên bản cũ hơn phiên bản trong gói store của nó: kể cả phiên bản còn lưu từ trước khi cập nhật store, hay phiên bản mà kênh chỉ tới. Phiên bản được so sánh như số (<code>3</code> mới hơn <code>2.1.0</code>, bản thử trước cũ hơn bản chính thức). Hai phiên bản không phải là số, như mã hash của commit, không có thứ tự: chỉ phiên bản giống hệt mới bị bỏ.</p>
 <h2 id="phien-ban-hong"><a class="anchor" href="#phien-ban-hong">Phiên bản hỏng</a></h2>
 <p>Phiên bản bị đánh dấu hỏng không bao giờ được dùng hay tải lại trên thiết bị đó (lần kiểm tra sau báo <code>rejected</code>). Hãy phát hành bản sửa dưới một phiên bản mới.</p>
 <h2 id="launch-cho-biet-gi"><a class="anchor" href="#launch-cho-biet-gi"><code>launch()</code> cho biết gì</a></h2>
@@ -181,7 +185,7 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
 <nav class="pager" aria-label="Trang trước và trang sau"><a class="prev" href="/vi/hot-update/channels"><span class="kicker">Trang trước</span><span>Kênh, tỷ lệ triển khai và công tắc ngắt</span></a><a class="next" href="/vi/hot-update/verification"><span class="kicker">Trang sau</span><span>Cách mọi chunk được kiểm tra</span></a></nav>
 <p class="doc-foot"><a href="https://github.com/vie-stack/vie-stack.github.io/blob/main/docs/vi/hot-update/launch.md">Sửa trang này</a> · <a href="https://github.com/vie-stack/stack">Mã nguồn</a></p>
 </article>
-<aside class="toc" aria-label="Trong trang này"><div class="kicker">Trong trang này</div><ul><li class="l2"><a href="#phien-ban-hong">Phiên bản hỏng</a></li><li class="l2"><a href="#launch-cho-biet-gi">launch() cho biết gì</a></li><li class="l2"><a href="#bo-dem-gio-san-sang">Bộ đếm giờ sẵn sàng</a></li><li class="l2"><a href="#dien-bien-cua-mot-lan-cap-nhat">Diễn biến của một lần cập nhật</a></li></ul></aside>
+<aside class="toc" aria-label="Trong trang này"><div class="kicker">Trong trang này</div><ul><li class="l2"><a href="#ban-co-san-la-muc-thap-nhat">Bản có sẵn là mức thấp nhất</a></li><li class="l2"><a href="#phien-ban-hong">Phiên bản hỏng</a></li><li class="l2"><a href="#launch-cho-biet-gi">launch() cho biết gì</a></li><li class="l2"><a href="#bo-dem-gio-san-sang">Bộ đếm giờ sẵn sàng</a></li><li class="l2"><a href="#dien-bien-cua-mot-lan-cap-nhat">Diễn biến của một lần cập nhật</a></li></ul></aside>
 </div></main>
 <footer class="foot"><div class="wrap foot-in"><span>vie-stack</span><a href="https://github.com/vie-stack">github.com/vie-stack</a></div></footer>
 <script>(function(d){var b=document.getElementById("theme");if(!b)return;b.hidden=false;b.addEventListener("click",function(){var c=d.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=c==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}})})(document.documentElement)</script>

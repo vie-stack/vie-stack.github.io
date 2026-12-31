@@ -36,7 +36,7 @@ pnpm exec hot-update publish --out release/news --channel production --version 1
 
 Thiết bị thấy nó sẽ ngừng cập nhật và chạy bản có sẵn từ lần mở sau (trạng thái `killed`), cho đến khi một manifest không có nó được phát hành.
 
-Trỏ một kênh tới số phiên bản của bản có sẵn sẽ đưa thiết bị về bản có sẵn mà không cần công tắc ngắt.
+Trỏ một kênh tới số phiên bản của bản có sẵn sẽ đưa thiết bị về bản có sẵn mà không cần công tắc ngắt. Một phiên bản cũ hơn bản có sẵn cũng vậy.
 
 ## Tương thích: khi nào cần cập nhật store {#compat}
 
