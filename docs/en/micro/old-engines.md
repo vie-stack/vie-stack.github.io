@@ -42,11 +42,39 @@ microFederation({ name: "shell", preset: "tv", buildTarget: "chrome79" });
 microFederation({ name: "shell", polyfills: true });
 ```
 
+## webOS 4 (Chrome 53) {#webos-4}
+
+webOS 4 has no ES modules and no `import()`, and its packaged apps open from `file:`. Build the host and every mini app with `preset: "webos4"` and `base: "./"`:
+
+```js
+// vite.config.js
+export default defineConfig({
+  base: "./",
+  plugins: [
+    microFederation({
+      name: "news",
+      preset: "webos4",
+      exposes: { "./entry": "./src/entry.tsx" },
+    }),
+  ],
+});
+```
+
+It is `preset: "tv"` with these differences:
+
+- `build.target: "chrome53"` (`WEBOS4_TARGET`), so async functions and object spread are lowered too.
+- `WEBOS4_POLYFILLS` after `LEGACY_POLYFILLS`: `Object.values`, `Object.entries`, `Object.getOwnPropertyDescriptors`, `padStart`, `padEnd`, `Promise.prototype.finally` and `Symbol.asyncIterator`. What else your own code calls that Chrome 53 lacks is yours to polyfill (`Element.append`, `AbortController`, ...).
+- `classic: true`: the ES modules of the build are bundled again into plain scripts. A mini app's `remoteEntry.js` is one script that sets the global `name` (`remoteEntry.type` is `"global"` in `mf-manifest.json`). A host's `index.html` loads one script.
+
+What it costs: nothing is loaded lazily, and an `import()` of any URL outside the build rejects, so such a host loads plain script mini apps only. `vite dev` still serves ES modules: use a current browser there. No source maps are kept.
+
+Hot updates of such a mini app: [hot-update on webOS 4](/hot-update/old-engines#webos-4).
+
 ## The polyfills subpath {#polyfills}
 
 The polyfills' source is its own subpath, `@js-stack/micro/polyfills`: `LEGACY_POLYFILLS`, a string for a classic script. The Vite preset loads it only when the polyfills are on, and an app that does not import it carries none of it (about 380 B min+gzip when it does). Import it to put the script on a page another way.
 
-The package itself ships syntax Chromium 68 runs (built with `transform.target: "chrome68"`), with or without the preset. ES module remotes need `<script type="module">` and dynamic `import()`: Chromium 63 and newer.
+The package itself ships syntax Chromium 68 runs (built with `transform.target: "chrome68"`), with or without the preset. ES module remotes need `<script type="module">` and dynamic `import()`: Chromium 63 and newer; older engines need the [webOS 4 preset](/micro/old-engines#webos-4).
 
 ## What CI tests
 
@@ -54,6 +82,7 @@ The example host and mini app of the repository use `preset: "tv"`.
 
 - `pnpm legacy` parses every built file of the package and of the example host and mini app (federation runtime and shared chunks included) as ES2020 without optional chaining and `??` (so no top-level await, class fields or logical assignment either), scans them for built-ins newer than Chromium 68 beyond the polyfilled ones, and checks that every built `index.html` starts with the polyfills.
 - `pnpm example:check` runs the built example in headless Chrome (current version): load, render, mount, unmount, fallback, shared singletons loaded once, compat refusal.
+- `pnpm webos4:check` runs the example built with `preset: "webos4"` from `file:`, in headless Chrome without the built-ins Chrome 53 lacks. It passes in a desktop Chromium 53 too; it has not run on a TV yet.
 
 ## What is not tested
 

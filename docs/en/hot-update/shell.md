@@ -63,12 +63,12 @@ if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
 | `maxFailedStarts` | `number` | Launches in a row without `markReady()` after which a stored version is rolled back. Default `2`. |
 | `checkOnStart` | `boolean \| number` | Check for an update right after `start()` (`true`), that many milliseconds after it, or only when you call `check()` (`false`). Default `true`. |
 | `crypto` | `HotCrypto` | SHA-256 and signature checks. Default `webCrypto()` (the engine's `crypto.subtle`); `jsCrypto` from `@js-stack/hot-update/js-crypto` without it. |
-| `store` | `HotStore` | Where versions are kept. Default `indexedDbStore()` (database `js-stack-hot-update`). |
+| `store` | `HotStore` | Where versions are kept. Default `indexedDbStore()` (database `js-stack-hot-update`); [`localStorageFallback()`](/hot-update/old-engines#local-storage) where it has no room. |
 | `read` | `(url) => Promise<Uint8Array>` | Reads a URL. Default `readUrl`: `fetch` (`cache: "no-store"`), or `XMLHttpRequest` for `file:` URLs (packaged apps). |
 | `verifyOnLaunch` | `boolean` | Hash every stored file again at each launch before it runs (catches a corrupted store). Default `true`. |
 | `reload` | `() => void` | How `applyNow()` restarts the app. Default `location.reload()`. |
 | `onStatus` | `(status: HotUpdateStatus) => void` | Called at every status change (see [Statuses and errors](/hot-update/statuses)). |
-| `moduleEnv` | `ModuleEnv` | How modules are made from verified bytes. Default `blob:` URLs and `import()`. For tests. |
+| `moduleEnv` | `ModuleEnv` | How a release runs from verified bytes. Default `blob:` URLs and `import()`; [`scriptRemotes()`](/hot-update/old-engines#webos-4) for plain scripts. |
 
 ## The `HotUpdate` object
 

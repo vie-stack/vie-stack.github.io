@@ -25,7 +25,8 @@ Vì vậy hot-update không để trình duyệt tải bất kỳ file nào củ
 | `remoteEntry.js` | hook `loadEntry` của federation | `import()` URL `blob:` đã kiểm tra của nó |
 | chunk được chunk khác import | không có hook: bộ nạp module của trình duyệt | viết lại thành URL `blob:` đã kiểm tra (liên kết) |
 | CSS của một expose, tài nguyên qua `new URL(…)` | không có hook | viết lại (liên kết) |
-| entry dạng classic script, preload theo URL | `createScript`, `createLink` | bị từ chối (`UNVERIFIED_LOAD`): chỉ bản phát hành ES module |
+| `remoteEntry.js` dạng [script thường](/hot-update/old-engines#webos-4) | hook federation `loadEntry` | thẻ script với URL `blob:` đã kiểm tra |
+| script hoặc preload theo URL | `createScript`, `createLink` | bị từ chối (`UNVERIFIED_LOAD`) |
 
 ## Đóng khi lỗi {#fail-closed}
 
@@ -35,7 +36,7 @@ Base ảo có dạng `http://<app>-<version>-<n>.hot-update.invalid/`. Tên mi�
 
 CLI kiểm tra tất cả (xem [Build của mini app](/hot-update/mini-app-build)):
 
-- remote entry là ES module (`remoteEntry.type: "module"`, mặc định của preset),
+- remote entry là ES module (`remoteEntry.type: "module"`, mặc định của preset), hoặc một script thường không kèm file `.js` nào khác và không có `import()`,
 - không có vòng import tĩnh giữa các chunk (import động có thể tạo vòng),
 - không import tĩnh hoặc import động hằng tới URL ngoài bản phát hành, và không có bare specifier,
 - `base: "./"`, `build.modulePreload: false`, `build.cssCodeSplit: false`.

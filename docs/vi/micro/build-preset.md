@@ -46,10 +46,11 @@ Nó để `build.target` cho Vite (mặc định của Vite, hoặc giá trị c
 
 | Tuỳ chọn | Tác dụng | Mặc định |
 | --- | --- | --- |
-| `preset` | `"tv"`: các mặc định cho TV và engine cũ (xem [Chạy trên TV và engine cũ](/micro/old-engines)). Các tuỳ chọn bên dưới thắng nó. | không có |
-| `singletons` | Tên package (hoặc mẫu `@scope/*`) chia sẻ dạng singleton. Thay cả danh sách. | `DEFAULT_SINGLETONS`; với `"tv"`, thêm `TV_SINGLETONS` |
-| `buildTarget` | `build.target` khi config Vite không đặt. `false` để dùng mặc định của Vite. | `false`; với `"tv"`, `"chrome68"` (`TV_TARGET`) |
-| `polyfills` | Đặt `LEGACY_POLYFILLS` đầu tiên trong `index.html`. | `false`; với `"tv"`, `true` |
+| `preset` | `"tv"`: các mặc định cho TV và engine cũ (xem [Chạy trên TV và engine cũ](/micro/old-engines)); `"webos4"`: cho Chrome 53, dạng script thường ([webOS 4](/micro/old-engines#webos-4)). Các tuỳ chọn bên dưới thắng nó. | không có |
+| `singletons` | Tên package (hoặc mẫu `@scope/*`) chia sẻ dạng singleton. Thay cả danh sách. | `DEFAULT_SINGLETONS`; với preset, thêm `TV_SINGLETONS` |
+| `buildTarget` | `build.target` khi config Vite không đặt. `false` để dùng mặc định của Vite. | `false`; với `"tv"`, `"chrome68"` (`TV_TARGET`); với `"webos4"`, `"chrome53"` (`WEBOS4_TARGET`) |
+| `polyfills` | Đặt `LEGACY_POLYFILLS` đầu tiên trong `index.html`. | `false`; với preset, `true` (`"webos4"` thêm `WEBOS4_POLYFILLS`) |
+| `classic` | `vite build` ghi ra script thường thay vì ES module: `remoteEntry.js` đặt một biến global, mỗi trang tải một script. | `false`; với `"webos4"`, `true` |
 | `root` | Thư mục chứa package.json cần đọc. | thư mục hiện tại |
 
 `sharedSingletons({ root, singletons, preset })` chỉ trả về config `shared`, cho config tự gọi `federation()`.

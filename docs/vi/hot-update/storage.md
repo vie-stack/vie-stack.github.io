@@ -27,4 +27,4 @@ Một TV thường cho vài chục MB để lưu trữ cho một ứng dụng; h
 
 ## Kho lưu của riêng bạn
 
-`store` nhận bất kỳ `HotStore` nào; mặc định là `indexedDbStore()`. Các test trong repository dùng `fake-indexeddb`.
+`store` nhận bất kỳ `HotStore` nào; mặc định là `indexedDbStore()`. Khi IndexedDB không đủ chỗ (webOS 4), dùng [`localStorageFallback()`](/hot-update/old-engines#local-storage). Các test trong repository dùng `fake-indexeddb`.

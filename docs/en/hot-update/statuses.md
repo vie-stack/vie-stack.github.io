@@ -39,7 +39,7 @@ createHotUpdate({
 
 | Code | When |
 | --- | --- |
-| `BAD_MANIFEST` | The manifest is not JSON, has another `format`, misses a field, has an unsafe path, or is for another app or channel. |
+| `BAD_MANIFEST` | The manifest is not JSON, has another `format` (also: a [plain script](/hot-update/old-engines#webos-4) release in an app without `scriptRemotes()`, or the other way round), misses a field, has an unsafe path, or is for another app or channel. |
 | `BAD_SIGNATURE` | The signature does not match, or its key id is not in `publicKeys`. |
 | `STALE` | The manifest's `seq` is lower than one the device accepted on that channel (an old manifest served again). |
 | `BAD_FILE` | A file's size or SHA-256 differs from the manifest (on download, or at launch with `verifyOnLaunch`). |
@@ -47,6 +47,6 @@ createHotUpdate({
 | `NO_CRYPTO` | No `crypto.subtle` and no `crypto` option, or `jsCrypto` on an engine without `BigInt`. Updates are off; the built-in copy runs, its signature not checked. |
 | `STORE_FAILED` | IndexedDB failed (missing, full, broken). Updates are off; the built-in copy runs. With [`appIndexedDb()`](/hot-update/apps#localstorage): a bundle could not be kept (over 4 MB in localStorage, or no room). |
 | `LOAD_FAILED` | A stored version could not be made into modules (a file missing from the store). It is marked bad; the built-in copy runs in the same launch. |
-| `UNVERIFIED_LOAD` | The federation runtime asked for a file of the release by URL (a classic script or a link) instead of the verified modules. |
+| `UNVERIFIED_LOAD` | The federation runtime asked for a file of the release by URL (a script or a link) instead of from its verified bytes. |
 
 When the mini app itself fails to load, the host's usual `MicroError` handling applies (`LOAD_FAILED`, the fallbacks of `@js-stack/micro`: see [Errors](/micro/errors)).

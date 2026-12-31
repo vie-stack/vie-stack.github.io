@@ -34,7 +34,7 @@ export default defineConfig({
 
 `preset: "tv"` is not one of the three: it is the micro preset's output for TVs (Chromium 68, the polyfills), the same in the shell's config. See [Running on TVs and old engines](/micro/old-engines).
 
-The remote entry must be an ES module (the preset's default). The CLI refuses a build it cannot verify and says why:
+The remote entry is an ES module (the preset's default), or one plain script for engines without `import()` (see [webOS 4](/hot-update/old-engines#webos-4)). The CLI refuses a build it cannot verify and says why:
 
 - **A static import cycle between chunks.** A module's `blob:` URL is made after the URLs of what it imports, so a cycle has no order. Rolldown rarely makes one; if the CLI reports one, change the chunking (`build.rollupOptions.output.manualChunks` or `advancedChunks`). Dynamic imports may form cycles.
 - **An import of a URL outside the release**, static or a constant dynamic import.
