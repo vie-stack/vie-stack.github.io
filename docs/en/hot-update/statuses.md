@@ -46,7 +46,7 @@ createHotUpdate({
 | `DOWNLOAD_FAILED` | The manifest or a file did not load (offline, HTTP error, CORS). |
 | `NO_CRYPTO` | No `crypto.subtle` and no `crypto` option, or `jsCrypto` on an engine without `BigInt`. Updates are off; the built-in copy runs, its signature not checked. |
 | `STORE_FAILED` | IndexedDB failed (missing, full, broken). Updates are off; the built-in copy runs. With [`appIndexedDb()`](/hot-update/apps#localstorage): a bundle could not be kept (over 4 MB in localStorage, or no room). |
-| `LOAD_FAILED` | A stored version could not be made into modules (a file missing from the store), or its code threw while it loaded. It is marked bad; the built-in copy runs in the same launch. |
+| `LOAD_FAILED` | A stored version could not be made into modules, or its code threw while it loaded. It is marked bad; the built-in copy runs in the same launch. |
 | `UNVERIFIED_LOAD` | The federation runtime asked for a file of the release by URL (a script or a link) instead of from its verified bytes. |
 
 When the mini app itself fails to load, the host's usual `MicroError` handling applies (`LOAD_FAILED`, the fallbacks of `@js-stack/micro`: see [Errors](/micro/errors)).

@@ -14,9 +14,13 @@ order: 7
 <li><div class="box"><b>Còn lại</b><span>phiên bản đã lưu đang dùng, hoặc bản có sẵn khi chưa lưu gì. Lần mở của một phiên bản đã lưu được đếm cho tới khi có <code>markReady()</code>.</span></div></li>
 </ol>
 
-Khi nạp, chữ ký manifest của phiên bản đã lưu và SHA-256 của mọi file được kiểm tra lại (`verifyOnLaunch`, bật mặc định). Nếu thất bại (kho lưu bị hỏng), phiên bản bị đánh dấu hỏng và bản có sẵn chạy ngay trong lần mở đó.
+Khi nạp, chữ ký manifest của phiên bản đã lưu và SHA-256 của mọi file được kiểm tra lại (`verifyOnLaunch`, bật mặc định). Nếu thất bại (bản lưu bị sửa hoặc bị hỏng), phiên bản bị đánh dấu hỏng và bản có sẵn chạy ngay trong lần mở đó.
 
 Cũng như vậy khi mã của phiên bản ném lỗi lúc nạp: khi remote entry chạy, trong `init()` của nó, hoặc khi module `./entry` chạy. Không cần tải lại trang. Phiên bản nạp được rồi mới lỗi (không bao giờ hiện màn hình đầu tiên) là việc của `markReady()`.
+
+### Khi kho lưu không trả lời {#store-failed}
+
+Khi kho lưu không đưa ra được phiên bản (IndexedDB không trả lời, thiếu một file), điều đó không nói gì về phiên bản. Bản có sẵn chỉ chạy trong lần mở đó (`rolledBack.reason: "store-failed"`), phiên bản không bị đánh dấu hỏng, và lần mở sau thử lại. Sau 3 lần mở liên tiếp như vậy, nó bị bỏ, và lần kiểm tra kế tiếp tải lại nó.
 
 ## Bản có sẵn là mức thấp nhất
 
@@ -56,7 +60,7 @@ interface Launch {
   rolledBack?: {
     from: string;
     to: string | null;
-    reason: "not-ready" | "failed-starts" | "load-failed" | "killed";
+    reason: "not-ready" | "failed-starts" | "load-failed" | "store-failed" | "killed";
   };
   // Set when a downloaded version became active at this launch.
   applied?: string;
