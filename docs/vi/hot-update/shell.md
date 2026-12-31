@@ -39,7 +39,7 @@ const news = await host.mount("news", document.getElementById("slot"), {
 
 ## Áp dụng ngay phiên bản đã tải
 
-Phiên bản đã tải chạy từ lần mở sau. Thay vào đó, áp dụng nó vào lúc thích hợp:
+Phiên bản đã tải chạy từ lần mở sau. Thay vào đó, áp dụng nó vào lúc thích hợp (hoặc [trong lúc khởi động](/hot-update/launch#at-start), với giới hạn thời gian):
 
 ```ts
 if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
@@ -80,7 +80,7 @@ if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
 | `markReady()` | Phiên bản đang chạy tốt: nó trở thành phiên bản tốt gần nhất, số lần mở lỗi được đặt lại, và các phiên bản và file không còn gì trỏ tới bị xoá. |
 | `applyNow()` | Khi có phiên bản đã tải đang chờ, tải lại ứng dụng (nó chạy ngay) và resolve `true`; nếu không resolve `false`. |
 | `status()` | `HotUpdateStatus` hiện tại. |
-| `launch()` | Cái gì chạy trong lần mở này: `{ version, source: "builtin" \| "stored", rolledBack?: { from, to, reason }, applied? }`. |
+| `launch()` | Cái gì chạy trong lần mở này: `{ version, source: "builtin" \| "stored", rolledBack?: { from, to, reason }, applied?, atStart? }`. |
 
 ## Chọn kênh
 

@@ -14,6 +14,7 @@ order: 14
 | `checking` | Đang tải manifest của kênh. |
 | `downloading` | Đang tải file: `version`, `done` và `total` byte. |
 | `ready` | `version` đã được lưu và chạy ở lần mở sau (hoặc khi `applyNow()`). |
+| `applying` | `version` đã được lưu và chạy ngay trong lần mở này (chỉ với [`createHotUpdateAtStart`](/hot-update/launch#at-start)). |
 | `up-to-date` | `version` của kênh đang chạy rồi. |
 | `needs-store-update` | `version` của kênh cần shell mới hơn (`reason.minShell`) hoặc singleton dùng chung mới hơn (`reason.issues`). |
 | `not-in-rollout` | Thiết bị nằm ngoài tỷ lệ triển khai của bản phát hành. |
@@ -44,7 +45,7 @@ createHotUpdate({
 | `STALE` | `seq` của manifest thấp hơn giá trị thiết bị đã chấp nhận trên kênh đó (một manifest cũ bị phục vụ lại). |
 | `BAD_FILE` | Kích thước hoặc SHA-256 của một file khác với manifest (khi tải về, hoặc khi mở với `verifyOnLaunch`). |
 | `DOWNLOAD_FAILED` | Manifest hoặc một file không tải được (mất mạng, lỗi HTTP, CORS). |
-| `NO_CRYPTO` | Không có `crypto.subtle` và không có tuỳ chọn `crypto`, hoặc `jsCrypto` trên engine không có `BigInt`. Cập nhật bị tắt; bản có sẵn chạy, chữ ký của nó không được kiểm tra. |
+| `NO_CRYPTO` | Không có `crypto.subtle` và không có tuỳ chọn `crypto`. Cập nhật bị tắt; bản có sẵn chạy, chữ ký của nó không được kiểm tra. |
 | `STORE_FAILED` | IndexedDB lỗi (không có, đầy, hỏng). Cập nhật bị tắt; bản có sẵn chạy. Với [`appIndexedDb()`](/hot-update/apps#localstorage): không giữ được một gói (trên 4 MB trong localStorage, hoặc hết chỗ). |
 | `LOAD_FAILED` | Một phiên bản đã lưu không tạo thành module được (thiếu file trong kho lưu). Nó bị đánh dấu hỏng; bản có sẵn chạy ngay trong lần mở đó. |
 | `UNVERIFIED_LOAD` | Runtime federation yêu cầu một file của bản phát hành theo URL (script hoặc link) thay vì từ các byte đã kiểm tra. |

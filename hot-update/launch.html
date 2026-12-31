@@ -148,7 +148,7 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
 <div class="kicker">@js-stack/hot-update</div>
 <h1>Choosing the version at launch</h1>
 <p class="standfirst">How each launch picks the built-in, pending, active or last good version, and when a version is rolled back.</p>
-<details class="mobile-toc"><summary>On this page</summary><ul><li class="l2"><a href="#bad-versions">Bad versions</a></li><li class="l2"><a href="#what-launch-says">What launch() says</a></li><li class="l2"><a href="#the-ready-timer">The ready timer</a></li><li class="l2"><a href="#timeline-of-an-update">Timeline of an update</a></li></ul></details>
+<details class="mobile-toc"><summary>On this page</summary><ul><li class="l2"><a href="#bad-versions">Bad versions</a></li><li class="l2"><a href="#what-launch-says">What launch() says</a></li><li class="l2"><a href="#the-ready-timer">The ready timer</a></li><li class="l2"><a href="#at-start">An update during the start</a></li><li class="l2"><a href="#timeline-of-an-update">Timeline of an update</a></li></ul></details>
 <p>At each launch, before the mini app loads, <code>decideLaunch</code> (exported and pure) picks what runs:</p>
 <ol class="steps">
 <li><div class="box"><b>Kill switch on</b><span>(seen in the last manifest): the built-in version.</span></div></li>
@@ -173,15 +173,31 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
   };
   <span class="c">// Set when a downloaded version became active at this launch.</span>
   applied?: string;
+  <span class="c">// createHotUpdateAtStart only: how the check during the start ended.</span>
+  atStart?: <span class="s">&quot;applied&quot;</span> | <span class="s">&quot;no-update&quot;</span> | <span class="s">&quot;late&quot;</span> | <span class="s">&quot;failed&quot;</span>;
 }</code></pre>
 <h2 id="the-ready-timer"><a class="anchor" href="#the-ready-timer">The ready timer</a></h2>
 <p>A stored version has <code>readyTimeout</code> milliseconds (default 30000) to call <code>markReady()</code>. When it misses it, the status becomes <code>not-ready</code> and the next launch rolls back. <code>readyTimeout: 0</code> turns the timer off; <code>maxFailedStarts</code> still catches a version that never gets that far.</p>
+<h2 id="at-start"><a class="anchor" href="#at-start">An update during the start</a></h2>
+<p><code>createHotUpdate</code> never makes the user wait: a new version runs from the next launch. To run it in the launch that finds it, use <code>createHotUpdateAtStart</code>, with a time limit:</p>
+<pre data-lang="ts"><code><span class="k">import</span> { createHotUpdateAtStart } <span class="k">from</span> <span class="s">&quot;@js-stack/hot-update/at-start&quot;</span>;
+
+<span class="k">const</span> updates = createHotUpdateAtStart({
+  <span class="c">// ...the options of createHotUpdate, but checkOnStart</span>
+  startTimeout: 5000, <span class="c">// how long the start may wait for an update</span>
+  onStatus(status) {
+    <span class="k">if</span> (status.state === <span class="s">&quot;downloading&quot;</span>) splash.progress(status.done / status.total);
+  },
+});</code></pre>
+<p><code>start()</code>, which the plugin calls at the mini app's first load, then waits for the check. A version that is stored in time runs in this launch, <strong>with no reload</strong>, before any code of the mini app ran. Else the version the device has runs, and an update still on its way is kept for the next launch. The kill switch and a rollback on the channel act in this launch too.</p>
+<div class="table"><table><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td data-label="Option"><code>startTimeout</code></td><td data-label="Default"><code>5000</code></td><td data-label="What it does">Milliseconds <code>start()</code> waits, from its call, for the manifest and the new version's files.</td></tr><tr><td data-label="Option"><code>checkTimeout</code></td><td data-label="Default"><code>1500</code></td><td data-label="What it does">Milliseconds of it the manifest has. When it is late (a slow or missing network) the mini app starts at once; only a download makes it wait on.</td></tr></tbody></table></div>
+<ul><li><strong>Status:</strong> <code>checking</code>, <code>downloading</code>, then <code>applying</code> and <code>up-to-date</code> when it runs in this launch, or <code>ready</code> when it came too late.</li><li><strong><code>launch().atStart</code></strong> says how it ended: <code>&quot;applied&quot;</code>, <code>&quot;no-update&quot;</code>, <code>&quot;late&quot;</code> (a limit passed) or <code>&quot;failed&quot;</code> (the check failed: <code>status().error</code> says why).</li><li><strong>The checks and the rollback are the same.</strong> The version is on trial until <code>markReady()</code>. <code>readyTimeout</code> counts after the wait: <code>startTimeout</code> is added to it when no new version was applied.</li><li>An app closed while it waits does not count as a failed start of the version it has.</li><li>Show something from the first moment (a splash screen): the mini app is not there yet. <code>start()</code> runs <code>shared</code>, so call it after <code>createMicroHost</code>.</li></ul>
 <h2 id="timeline-of-an-update"><a class="anchor" href="#timeline-of-an-update">Timeline of an update</a></h2>
 <div class="table"><table><thead><tr><th>Launch</th><th>Runs</th><th>Meanwhile</th></tr></thead><tbody><tr><td data-label="Launch">1</td><td data-label="Runs">built-in 1.0.0</td><td data-label="Meanwhile">2.0.0 is downloaded and verified: <code>ready</code></td></tr><tr><td data-label="Launch">2</td><td data-label="Runs">2.0.0 (pending → active)</td><td data-label="Meanwhile">it calls <code>markReady()</code>: 2.0.0 is the last good version</td></tr><tr><td data-label="Launch">3</td><td data-label="Runs">2.0.0</td><td data-label="Meanwhile">2.1.0 is downloaded</td></tr><tr><td data-label="Launch">4</td><td data-label="Runs">2.1.0</td><td data-label="Meanwhile">it never calls <code>markReady()</code>: <code>not-ready</code></td></tr><tr><td data-label="Launch">5</td><td data-label="Runs">2.0.0 (rolled back from 2.1.0)</td><td data-label="Meanwhile">2.1.0 is bad: <code>rejected</code> if the channel still points at it</td></tr></tbody></table></div>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="/hot-update/channels"><span class="kicker">Previous</span><span>Channels, rollout and kill switch</span></a><a class="next" href="/hot-update/verification"><span class="kicker">Next</span><span>How every chunk is verified</span></a></nav>
 <p class="doc-foot"><a href="https://github.com/vie-stack/vie-stack.github.io/blob/main/docs/en/hot-update/launch.md">Edit this page</a> · <a href="https://github.com/vie-stack/stack">Source</a></p>
 </article>
-<aside class="toc" aria-label="On this page"><div class="kicker">On this page</div><ul><li class="l2"><a href="#bad-versions">Bad versions</a></li><li class="l2"><a href="#what-launch-says">What launch() says</a></li><li class="l2"><a href="#the-ready-timer">The ready timer</a></li><li class="l2"><a href="#timeline-of-an-update">Timeline of an update</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><div class="kicker">On this page</div><ul><li class="l2"><a href="#bad-versions">Bad versions</a></li><li class="l2"><a href="#what-launch-says">What launch() says</a></li><li class="l2"><a href="#the-ready-timer">The ready timer</a></li><li class="l2"><a href="#at-start">An update during the start</a></li><li class="l2"><a href="#timeline-of-an-update">Timeline of an update</a></li></ul></aside>
 </div></main>
 <footer class="foot"><div class="wrap foot-in"><span>vie-stack</span><a href="https://github.com/vie-stack">github.com/vie-stack</a></div></footer>
 <script>(function(d){var b=document.getElementById("theme");if(!b)return;b.hidden=false;b.addEventListener("click",function(){var c=d.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=c==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}})})(document.documentElement)</script>

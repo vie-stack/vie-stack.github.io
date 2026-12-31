@@ -38,7 +38,8 @@ Mỗi phần tuỳ chọn là một subpath riêng, nên ứng dụng chỉ tr�
 | Import | Dùng cho | Kích thước (min+gzip) |
 | --- | --- | --- |
 | `@js-stack/hot-update` | shell (host) | khoảng 6.4 KB, cộng thêm vào host `@js-stack/micro` |
-| `@js-stack/hot-update/js-crypto` | engine hoặc trang không có `crypto.subtle` | thêm khoảng 2.1 KB |
+| `@js-stack/hot-update/js-crypto` | engine hoặc trang không có `crypto.subtle` | thêm khoảng 2.4 KB |
+| `@js-stack/hot-update/at-start` | bản cập nhật chạy [ngay trong lần mở tìm thấy nó](/hot-update/launch#at-start) | thêm khoảng 0.5 KB |
 | `@js-stack/hot-update/script` | mini app build thành script thường ([webOS 4](/hot-update/old-engines#webos-4)) | thêm khoảng 0.3 KB |
 | `@js-stack/hot-update/local-storage` | mini app khi IndexedDB không đủ chỗ (webOS 4) | thêm khoảng 1.9 KB |
 | `@js-stack/hot-update/tauri` | ứng dụng desktop và điện thoại mà `tvs` build (không cần `@js-stack/micro`) | khoảng 4.3 KB |

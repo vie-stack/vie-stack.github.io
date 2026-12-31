@@ -7,8 +7,8 @@ order: 13
 The target is Chromium 68 and newer, like [`@js-stack/micro`](/micro/old-engines). webOS 4 (Chrome 53) works too, with [plain scripts](/hot-update/old-engines#webos-4).
 
 - The package ships syntax Chromium 68 runs and calls no built-in newer than it (`pnpm legacy`).
-- `blob:` module scripts, `import()` of a `blob:` URL, IndexedDB `getAllKeys`, `TextDecoder` and WebCrypto ECDSA are in Chromium 68. The signature check of `jsCrypto` needs `BigInt` (Chromium 67).
-- [`createAppUpdate` and `appIndexedDb`](/hot-update/apps#indexeddb) also work in an app built down to Chrome 53 (webOS 4): localStorage in place of an IndexedDB with no room for a bundle, and `crypto.subtle` with no `BigInt`.
+- `blob:` module scripts, `import()` of a `blob:` URL, IndexedDB `getAllKeys`, `TextDecoder` and WebCrypto ECDSA are in Chromium 68. `jsCrypto` needs none of the last, nor `BigInt`.
+- [`createAppUpdate` and `appIndexedDb`](/hot-update/apps#indexeddb) also work in an app built down to Chrome 53 (webOS 4): localStorage in place of an IndexedDB with no room for a bundle, and `crypto.subtle`, or `jsCrypto` without it.
 
 ## webOS 4: plain scripts {#webos-4}
 
@@ -45,7 +45,7 @@ const updates = createHotUpdate({
 - **The checks are the same.** The signature of the manifest, then the size and SHA-256 of every file, and only then a script tag runs the remote entry, from a `blob:` URL of the checked bytes. The page's CSP needs `script-src blob:`, as for ES modules.
 - **The remote is one script.** Another `.js` file in the build, or an `import()` left in the script, would load code by URL, unverified: the CLI refuses both.
 - **Give each kind of app a release folder of its own.** An app without `scriptRemotes()` refuses a plain script release, and one with it refuses an ES module release (`BAD_MANIFEST`), before a file is downloaded. The version that runs stays.
-- **The signature check needs `crypto.subtle`**, which Chrome 53 has in `file:` pages. `jsCrypto` needs `BigInt`, which it lacks.
+- **The signature check uses `crypto.subtle`**, which Chrome 53 has in `file:` pages. Where a page has none, pass [`crypto: webCrypto() || jsCrypto`](/hot-update/signatures).
 
 ### Where IndexedDB has no room {#local-storage}
 
@@ -75,7 +75,7 @@ The example in headless Chrome (current version):
 - the JavaScript crypto,
 - both versions under the CSP of `hot-update csp`.
 
-For webOS 4, the example built with `preset: "webos4"` and opened from `file:` in headless Chrome without the built-ins Chrome 53 lacks: every script parses as ES2016 (so none has an `import()`), a stored version runs from IndexedDB, and from localStorage where IndexedDB refuses the writes, and a changed file is refused. The same check passes in a desktop Chromium 53; it has not run on a TV yet.
+For webOS 4, the example built with `preset: "webos4"` and opened from `file:` in headless Chrome without the built-ins Chrome 53 lacks: every script parses as ES2016 (so none has an `import()`), a stored version runs from IndexedDB, and from localStorage where IndexedDB refuses the writes, and a changed file is refused. An update taken [during the start](/hot-update/launch#at-start) runs in that start, or in the next one when the CDN is slow, and `jsCrypto` verifies without `crypto.subtle`. The same check passes in a desktop Chromium 53; it has not run on a TV yet.
 
 ## What only a real device can confirm
 
