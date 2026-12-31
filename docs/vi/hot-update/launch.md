@@ -26,6 +26,23 @@ Thiết bị không bao giờ chạy phiên bản cũ hơn phiên bản trong g�
 
 Phiên bản bị đánh dấu hỏng không bao giờ được dùng hay tải lại trên thiết bị đó (lần kiểm tra sau báo `rejected`). Hãy phát hành bản sửa dưới một phiên bản mới.
 
+## Quay về bản có sẵn {#go-back}
+
+Khi server của bạn báo không còn bản cập nhật nào, hãy quay về phiên bản trong gói store:
+
+```ts
+import { goBackToBuiltin } from "@js-stack/hot-update/builtin";
+
+if (!(await goBackToBuiltin(updates))) location.reload(); // or leave it to the next launch
+```
+
+Lời gọi này đợi lần kiểm tra đang chạy, bỏ các phiên bản đã lưu của mini app này và xoá các file chỉ chúng dùng. Các mini app khác giữ nguyên file của mình.
+
+- Trả về `true` khi bản có sẵn là thứ chạy trong lần mở này: nó đang chạy, hoặc chưa có gì được nạp. Gọi trước khi mini app được nạp thì không cần tải lại trang.
+- Trả về `false` khi một phiên bản đã lưu đang chạy: nó chạy tiếp từ bộ nhớ, và bản có sẵn chạy từ lần mở sau hoặc sau khi tải lại trang.
+
+Các phiên bản không bị đánh dấu hỏng, nên lần kiểm tra sau sẽ lấy thứ mà kênh chỉ tới. Hãy ngừng kiểm tra (`checkOnStart: false`), hoặc phát hành phiên bản có sẵn trên kênh.
+
 ## `launch()` cho biết gì
 
 `updates.launch()` (và promise của `start()`) cho biết cái gì đang chạy:

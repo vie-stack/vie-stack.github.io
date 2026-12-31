@@ -26,6 +26,23 @@ A device never runs a version older than the one in its store package: neither o
 
 A version marked bad is never activated or downloaded again on that device (a later check reports `rejected`). Publish a fixed build under a new version.
 
+## Going back to the built-in version {#go-back}
+
+When your server says that there is no update any more, go back to the version in the store package:
+
+```ts
+import { goBackToBuiltin } from "@js-stack/hot-update/builtin";
+
+if (!(await goBackToBuiltin(updates))) location.reload(); // or leave it to the next launch
+```
+
+It waits for a running check, forgets the stored versions of this mini app and deletes the files only they use. Other mini apps keep theirs.
+
+- It resolves `true` when the built-in version is what runs in this launch: it runs already, or nothing was loaded yet. Call it before the mini app loads and no reload is needed.
+- It resolves `false` when a stored version runs now: it goes on from memory, and the built-in one runs from the next launch or after a reload.
+
+The versions are not marked bad, so a later check takes what the channel names. Stop checking (`checkOnStart: false`), or publish the built-in version on the channel.
+
 ## What `launch()` says
 
 `updates.launch()` (and the promise of `start()`) gives what runs now:
