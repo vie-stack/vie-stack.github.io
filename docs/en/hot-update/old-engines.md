@@ -43,7 +43,9 @@ const updates = createHotUpdate({
 
 - **The CLI needs no option.** `hot-update build` reads the type of the remote entry from `mf-manifest.json` (`"global"`, `"var"`, `"window"` or `"self"`) and records it in the signed manifest: `remoteType: "script"`, and `globalName`, the global the script sets. A SystemJS remote is refused: Vite does not build one.
 - **The checks are the same.** The signature of the manifest, then the size and SHA-256 of every file, and only then a script tag runs the remote entry, from a `blob:` URL of the checked bytes. The page's CSP needs `script-src blob:`, as for ES modules.
-- **The remote is one script.** Another `.js` file in the build, or an `import()` left in the script, would load code by URL, unverified: the CLI refuses both.
+- **The remote is one script, or several** with [`split: true`](/micro/old-engines#split). Every file is in the signed manifest, stored before the version is used, and checked before any code runs; a lazy part runs from its checked bytes, with no network. An update downloads only the files that changed, so not the libraries when only your code did. `scriptRemotes()` runs both kinds, and an app goes from one to the other by an update.
+- **What the CLI refuses:** a `.js` file the remote entry does not list, a listed one that is missing or was not written by `split`, a link to a file the release does not have, and an `import()` left in a script, which would load code by URL, unverified.
+- **A lazy part that throws** rejects its `import()`: the app shows it. The version is not marked bad for it. One that throws while the mini app loads counts as a load that failed, as in one script.
 - **Give each kind of app a release folder of its own.** An app without `scriptRemotes()` refuses a plain script release, and one with it refuses an ES module release (`BAD_MANIFEST`), before a file is downloaded. The version that runs stays.
 - **The signature check uses `crypto.subtle`**, which Chrome 53 has in `file:` pages. Where a page has none, pass [`crypto: webCrypto() || jsCrypto`](/hot-update/signatures).
 
@@ -68,6 +70,7 @@ In a desktop Chromium 53, with a remote entry of 1.27 MB, compiling it took 127 
 - **It needs no network at a launch.** The download puts the file in the HTTP cache. When the engine dropped it, has other bytes, or does not give the script in time, the stored copy runs in that launch, and the file is put in the cache again later. The built-in copy gains too when its version is on the CDN.
 - **The CDN** must serve `files/` with `Access-Control-Allow-Origin` and a `max-age` of a day or more (`Cache-Control: public, max-age=31536000, immutable`). With less, the stored copy runs.
 - **The CSP** needs the CDN in `script-src`: `hot-update csp --cdn <origin> --cached-scripts`.
+- **It is for one script.** Of a mini app built with `split`, only the small `remoteEntry.js` runs from its URL, and the other files are compiled at every launch. Choose `split` when much of the app is lazy, `cachedScripts()` when little is and your TVs keep an HTTP cache.
 - **Build the mini app with this version of `@js-stack/micro` or newer.** An older build runs from the stored copy.
 - The engine stores the compiled code at the second launch of a version, when it comes within three days of the first, and uses it from the next one on.
 

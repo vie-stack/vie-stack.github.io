@@ -26,6 +26,7 @@ So hot-update does not let the browser fetch any file of the release.
 | chunks imported by other chunks | no hook: the browser's module loader | rewritten to verified `blob:` URLs (links) |
 | CSS of an expose, assets by `new URL(…)` | no hook | rewritten (links) |
 | a [plain script](/hot-update/old-engines#webos-4) `remoteEntry.js` | federation `loadEntry` hook | a script tag with its verified `blob:` |
+| the other files of a [`split`](/micro/old-engines#split) remote | no hook: the loader in its `remoteEntry.js` | a script tag with its verified `blob:` |
 | a script or a preload by URL | `createScript`, `createLink` | refused (`UNVERIFIED_LOAD`) |
 
 ## Fail closed {#fail-closed}
@@ -36,7 +37,7 @@ The virtual base looks like `http://<app>-<version>-<n>.hot-update.invalid/`. Th
 
 The CLI checks all of it (see [Mini app build](/hot-update/mini-app-build)):
 
-- an ES module remote entry (`remoteEntry.type: "module"`, the preset's default), or one plain script with no other `.js` file and no `import()`,
+- an ES module remote entry (`remoteEntry.type: "module"`, the preset's default), or plain scripts: one, or those of [`split`](/micro/old-engines#split), with no `import()`,
 - no static import cycle between chunks (dynamic imports may form cycles),
 - no static or constant dynamic import of a URL outside the release, and no bare specifier,
 - `base: "./"`, `build.modulePreload: false`, `build.cssCodeSplit: false`.

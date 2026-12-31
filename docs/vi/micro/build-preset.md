@@ -51,6 +51,7 @@ Nó để `build.target` cho Vite (mặc định của Vite, hoặc giá trị c
 | `buildTarget` | `build.target` khi config Vite không đặt. `false` để dùng mặc định của Vite. | `false`; với `"tv"`, `"chrome68"` (`TV_TARGET`); với `"webos4"`, `"chrome53"` (`WEBOS4_TARGET`) |
 | `polyfills` | Đặt `LEGACY_POLYFILLS` đầu tiên trong `index.html`. | `false`; với preset, `true` (`"webos4"` thêm `WEBOS4_POLYFILLS`) |
 | `classic` | `vite build` ghi ra script thường thay vì ES module: `remoteEntry.js` đặt một biến global, mỗi trang tải một script. | `false`; với `"webos4"`, `true` |
+| `split` | Đi với `classic`, cho mini app: một `remoteEntry.js` nhỏ và mỗi chunk một script thường ([Nhiều file](/micro/old-engines#split)). `true`, hoặc `{ libraries }`. | `false`: một script |
 | `root` | Thư mục chứa package.json cần đọc. | thư mục hiện tại |
 
 `sharedSingletons({ root, singletons, preset })` chỉ trả về config `shared`, cho config tự gọi `federation()`.

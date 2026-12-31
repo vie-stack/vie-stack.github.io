@@ -43,7 +43,9 @@ const updates = createHotUpdate({
 
 - **CLI không cần tuỳ chọn nào.** `hot-update build` đọc loại của remote entry từ `mf-manifest.json` (`"global"`, `"var"`, `"window"` hoặc `"self"`) và ghi vào manifest đã ký: `remoteType: "script"`, và `globalName`, biến global mà script đặt. Remote dạng SystemJS bị từ chối: Vite không build được dạng này.
 - **Các bước kiểm tra vẫn như cũ.** Chữ ký của manifest, rồi kích thước và SHA-256 của từng file, sau đó thẻ script mới chạy remote entry, từ URL `blob:` của các byte đã kiểm tra. CSP của trang cần `script-src blob:`, như với ES module.
-- **Remote là một script duy nhất.** Một file `.js` khác trong bản build, hay một `import()` còn lại trong script, sẽ tải code theo URL mà không được kiểm tra: CLI từ chối cả hai.
+- **Remote là một script, hoặc nhiều script** với [`split: true`](/micro/old-engines#split). Mọi file đều có trong manifest đã ký, được lưu đủ trước khi phiên bản được dùng, và được kiểm tra trước khi bất kỳ code nào chạy; phần tải lười chạy từ các byte đã kiểm tra, không cần mạng. Một bản cập nhật chỉ tải những file đã đổi, nên không tải lại thư viện khi chỉ code của bạn đổi. `scriptRemotes()` chạy cả hai loại, và ứng dụng chuyển từ loại này sang loại kia bằng một bản cập nhật.
+- **CLI từ chối:** file `.js` không có trong danh sách của remote entry, file có trong danh sách mà thiếu hoặc không do `split` ghi ra, liên kết tới file mà bản phát hành không có, và `import()` còn lại trong script, vì nó sẽ tải code theo URL mà không được kiểm tra.
+- **Phần tải lười ném lỗi** làm `import()` của nó bị reject: ứng dụng hiển thị lỗi. Phiên bản không bị đánh dấu hỏng vì lỗi đó. File ném lỗi trong lúc mini app đang tải thì được tính là tải thất bại, như với một script.
 - **Mỗi loại ứng dụng cần một thư mục phát hành riêng.** Ứng dụng không có `scriptRemotes()` từ chối bản phát hành dạng script thường, và ứng dụng có nó từ chối bản phát hành ES module (`BAD_MANIFEST`), trước khi tải file nào. Phiên bản đang chạy được giữ nguyên.
 - **Việc kiểm tra chữ ký dùng `crypto.subtle`**, Chrome 53 có nó trong trang `file:`. Khi trang không có, hãy truyền [`crypto: webCrypto() || jsCrypto`](/hot-update/signatures).
 
@@ -68,6 +70,7 @@ Trong Chromium 53 trên máy tính, với remote entry 1,27 MB, việc biên d�
 - **Lúc mở không cần mạng.** Lần tải về đã đặt file vào HTTP cache. Khi engine đã bỏ file, có các byte khác, hoặc không đưa script kịp, bản đã lưu chạy trong lần mở đó, và file được đặt lại vào cache sau đó. Bản có sẵn cũng được lợi khi phiên bản của nó có trên CDN.
 - **CDN** phải phục vụ `files/` với `Access-Control-Allow-Origin` và `max-age` từ một ngày trở lên (`Cache-Control: public, max-age=31536000, immutable`). Ít hơn thì bản đã lưu chạy.
 - **CSP** cần CDN trong `script-src`: `hot-update csp --cdn <origin> --cached-scripts`.
+- **Nó dành cho một script.** Với mini app build bằng `split`, chỉ `remoteEntry.js` nhỏ chạy từ URL của nó, các file khác bị biên dịch lại ở mỗi lần mở. Chọn `split` khi phần lớn ứng dụng tải lười, chọn `cachedScripts()` khi phần đó ít và TV của bạn giữ HTTP cache.
 - **Build mini app với phiên bản `@js-stack/micro` này hoặc mới hơn.** Bản build cũ hơn chạy từ bản đã lưu.
 - Engine lưu mã đã biên dịch ở lần mở thứ hai của một phiên bản, nếu lần đó cách lần đầu không quá ba ngày, và dùng nó từ lần kế tiếp.
 

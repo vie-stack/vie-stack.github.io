@@ -51,6 +51,7 @@ It leaves `build.target` to Vite (its default, or what your config sets) and add
 | `buildTarget` | `build.target` when the Vite config sets none. `false` leaves Vite's default. | `false`; with `"tv"`, `"chrome68"` (`TV_TARGET`); with `"webos4"`, `"chrome53"` (`WEBOS4_TARGET`) |
 | `polyfills` | Put `LEGACY_POLYFILLS` first in `index.html`. | `false`; with a preset, `true` (`"webos4"` adds `WEBOS4_POLYFILLS`) |
 | `classic` | `vite build` writes plain scripts instead of ES modules: `remoteEntry.js` sets a global, a page loads one script. | `false`; with `"webos4"`, `true` |
+| `split` | With `classic`, for a mini app: a small `remoteEntry.js` and a plain script for each chunk ([Several files](/micro/old-engines#split)). `true`, or `{ libraries }`. | `false`: one script |
 | `root` | The folder of the package.json to read. | the current directory |
 
 `sharedSingletons({ root, singletons, preset })` returns the `shared` config alone, for a config that calls `federation()` itself.
