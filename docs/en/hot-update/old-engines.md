@@ -74,7 +74,7 @@ In a desktop Chromium 53, with a remote entry of 1.27 MB, compiling it took 127 
 | Option | Default | What it does |
 | --- | --- | --- |
 | `url` | (required) | The release folder on the CDN: the `url` of `createHotUpdate`. |
-| `timeout` | `1500` | Milliseconds the script has to come from the HTTP cache; then the stored copy runs. |
+| `timeout` | `500` | Milliseconds the script has to come from the HTTP cache; then the stored copy runs. |
 | `warmAfter` | `10000` | Milliseconds after a stored copy ran at which its file is put in the HTTP cache. |
 
 ### Where IndexedDB has no room {#local-storage}

@@ -64,7 +64,7 @@ if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
 | `checkOnStart` | `boolean \| number` | Check for an update right after `start()` (`true`), that many milliseconds after it, or only when you call `check()` (`false`). Default `true`. |
 | `crypto` | `HotCrypto` | SHA-256 and signature checks. Default `webCrypto()` (the engine's `crypto.subtle`); `jsCrypto` from `@js-stack/hot-update/js-crypto` without it. |
 | `store` | `HotStore` | Where versions are kept. Default `indexedDbStore()` (database `js-stack-hot-update`); [`localStorageFallback()`](/hot-update/old-engines#local-storage) where it has no room. |
-| `read` | `(url) => Promise<Uint8Array>` | Reads a URL. Default `readUrl`: `fetch` (`cache: "no-store"`), or `XMLHttpRequest` for `file:` URLs (packaged apps). |
+| `read` | `(url, fresh?) => Promise<Uint8Array>` | Reads a URL. Default `readUrl`: `fetch` (`cache: "no-store"`), or `XMLHttpRequest` for `file:` URLs (packaged apps). With `fresh` no cache may answer: `readUrl` adds a query to the URL. One of your own must do so too. |
 | `verifyOnLaunch` | `boolean` | Hash every stored file again at each launch before it runs (catches a corrupted store). Default `true`. |
 | `reload` | `() => void` | How `applyNow()` restarts the app. Default `location.reload()`. |
 | `onStatus` | `(status: HotUpdateStatus) => void` | Called at every status change (see [Statuses and errors](/hot-update/statuses)). |

@@ -163,7 +163,7 @@ const updates = createAppUpdate({
 | `app` | identifier native | Id ứng dụng mà gói được ký cho; truyền `hotUpdate.app` của `tvs` (nếu không thì `id` của nó) khi hai cái khác nhau. |
 | `deviceId` | ngẫu nhiên, được lưu | Id dùng cho rollout theo giai đoạn. |
 | `crypto` | `crypto.subtle` | Phần mã hóa dùng để xác minh. |
-| `read` | `fetch`, `no-cache` | Đọc byte của một URL. |
+| `read` | `fetch`, `no-cache` | Đọc byte của một URL: `(url, fresh?)`, với `fresh` thì không cache nào được trả lời. |
 | `native` | IPC của Tauri | Nơi lưu: phía native, hoặc `appIndexedDb()` cho [IndexedDB làm phương án dự phòng](#indexeddb). |
 | `onStatus` | không có | Được gọi mỗi khi trạng thái đổi. |
 

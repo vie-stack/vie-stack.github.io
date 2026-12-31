@@ -163,7 +163,7 @@ const updates = createAppUpdate({
 | `app` | the native identifier | The app id the bundles are signed for; pass `tvs`'s `hotUpdate.app` (else its `id`) when they differ. |
 | `deviceId` | random, kept | The id for staged rollouts. |
 | `crypto` | `crypto.subtle` | The crypto to verify with. |
-| `read` | `fetch`, `no-cache` | Reads a URL's bytes. |
+| `read` | `fetch`, `no-cache` | Reads a URL's bytes: `(url, fresh?)`, where with `fresh` no cache may answer. |
 | `native` | Tauri's IPC | The store: the native side, or `appIndexedDb()` for [IndexedDB as a fallback](#indexeddb). |
 | `onStatus` | none | Called with every status change. |
 

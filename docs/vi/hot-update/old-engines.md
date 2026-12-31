@@ -74,7 +74,7 @@ Trong Chromium 53 trên máy tính, với remote entry 1,27 MB, việc biên d�
 | Tuỳ chọn | Mặc định | Tác dụng |
 | --- | --- | --- |
 | `url` | (bắt buộc) | Thư mục phát hành trên CDN: `url` của `createHotUpdate`. |
-| `timeout` | `1500` | Số mili giây script có để tới từ HTTP cache; sau đó bản đã lưu chạy. |
+| `timeout` | `500` | Số mili giây script có để tới từ HTTP cache; sau đó bản đã lưu chạy. |
 | `warmAfter` | `10000` | Số mili giây sau khi bản đã lưu chạy thì file của nó được đặt vào HTTP cache. |
 
 ### Khi IndexedDB không đủ chỗ {#local-storage}

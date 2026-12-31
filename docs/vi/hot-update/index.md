@@ -37,13 +37,13 @@ Mỗi phần tuỳ chọn là một subpath riêng, nên ứng dụng chỉ tr�
 
 | Import | Dùng cho | Kích thước (min+gzip) |
 | --- | --- | --- |
-| `@js-stack/hot-update` | shell (host) | khoảng 7.1 KB, cộng thêm vào host `@js-stack/micro` |
+| `@js-stack/hot-update` | shell (host) | khoảng 7.2 KB, cộng thêm vào host `@js-stack/micro` |
 | `@js-stack/hot-update/js-crypto` | engine hoặc trang không có `crypto.subtle` | thêm khoảng 2.1 KB |
 | `@js-stack/hot-update/script` | mini app build thành script thường ([webOS 4](/hot-update/old-engines#webos-4)) | thêm khoảng 0.3 KB |
 | `@js-stack/hot-update/cached-script` | như trên, mã đã biên dịch được [engine giữ lại](/hot-update/old-engines#cached-scripts) | thêm khoảng 1 KB |
 | `@js-stack/hot-update/builtin` | [quay về bản có sẵn](/hot-update/launch#go-back) | thêm khoảng 0.1 KB |
 | `@js-stack/hot-update/local-storage` | mini app khi IndexedDB không đủ chỗ (webOS 4) | thêm khoảng 1.9 KB |
-| `@js-stack/hot-update/tauri` | ứng dụng desktop và điện thoại mà `tvs` build (không cần `@js-stack/micro`) | khoảng 4.3 KB |
+| `@js-stack/hot-update/tauri` | ứng dụng desktop và điện thoại mà `tvs` build (không cần `@js-stack/micro`) | khoảng 4.5 KB |
 | `@js-stack/hot-update/app-indexeddb` | [IndexedDB](/hot-update/apps#indexeddb) khi không dùng được thư mục dữ liệu của ứng dụng | thêm khoảng 5.6 KB |
 | `@js-stack/hot-update/node` | script phát hành và CLI `hot-update` (Node) | không gửi xuống trình duyệt |
 

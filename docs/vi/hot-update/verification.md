@@ -42,3 +42,9 @@ CLI kiểm tra tất cả (xem [Build của mini app](/hot-update/mini-app-build
 - `base: "./"`, `build.modulePreload: false`, `build.cssCodeSplit: false`.
 
 `import()` với specifier tính toán được giữ nguyên; nó không thể với tới file của bản phát hành mà chưa qua kiểm tra, vì lý do ở trên. CLI liệt kê chúng dưới dạng cảnh báo.
+
+## Bản bị hỏng nằm trong cache {#damaged-cache}
+
+CDN có thể một lần trả về một file với các byte bị hỏng và cho phép giữ nó cả năm. Vì vậy, một file bị từ chối, hoặc không tải được, sẽ được hỏi thêm một lần nữa với một query trên URL (`?fresh=<ngẫu nhiên>`) mà chưa cache nào thấy. File tốt chỉ được hỏi một lần, bằng chính URL của nó.
+
+Chromium trước 64 không có tuỳ chọn `cache` cho `fetch`, nên ở đó kênh được hỏi với một query như vậy ở mỗi lần kiểm tra: một bản cũ không thể che mất phiên bản mới. CDN phải trả lời URL có query lạ giống như URL không có query.
