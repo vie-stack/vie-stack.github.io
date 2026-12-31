@@ -88,6 +88,7 @@ microFederation({
 - **`split: { libraries: ["/src/vendor/"] }`** đưa thêm code không nằm trong `node_modules` vào các file đó: một phần đường dẫn, hoặc một pattern.
 - **Tên file mang hash của nội dung**, còn các file gọi nhau bằng tên không có hash: đổi một file thì không file nào khác đổi, ngoài `remoteEntry.js`.
 - **Chọn cách chia khác** bằng `build.rolldownOptions.output.codeSplitting.groups` của Vite, được xét trước nhóm thư viện. Nên giữ từ 20 file trở xuống; quá số đó bản build sẽ cảnh báo. Vài file trong số này là của plugin federation, và là bản sao của các package dùng chung (Solid), chỉ chạy khi host không có.
+- **Plugin hạ cú pháp của bản build** (Babel, cho cú pháp mà engine cũ chạy chậm) dùng được cùng tuỳ chọn này, bạn không phải viết thêm code. Nó có thể sửa các chunk hoặc các script đã ghi, muộn nhất ở `writeBundle`: các hàm phụ trợ nó thêm quanh script được đưa vào trong lời gọi của chính script đó, và file được đặt tên theo nội dung lúc ấy. Plugin đòi một script thường duy nhất (`output.format: "iife"`) làm bản build thất bại: hãy tắt phần đó của nó, vì các script được tạo ở đây.
 - **Phần tải lười không tải được, hoặc ném lỗi, làm `import()` của nó bị reject** với lỗi nêu tên file. Hãy hiển thị lỗi; lần `import()` sau sẽ thử lại.
 - **Không có `eval`**, và không có biến global nào ngoài `name`: trang không cần `'unsafe-eval'`, và hai phiên bản không lẫn vào nhau.
 - **Host không cần thêm gì:** bộ nạp nằm trong `remoteEntry.js`. Một host chạy được cả hai loại mini app.
