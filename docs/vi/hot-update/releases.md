@@ -46,10 +46,11 @@ Tuỳ chọn `builtin` của shell trỏ tới nó (`"./builtin/news/"`).
 hot-update keygen  --out <dir> [--key-id <id>]
 hot-update build   --dir <built mini app> --out <release folder> --version <v>
                    [--channel <name>] [--rollout <0-100>] [--kill-switch] [--min-shell <v>]
-                   [--app <name>] [--key-id <id>] [--key-file <file>]
+                   [--app <name>] [--files-dir <name>] [--key-id <id>] [--key-file <file>]
 hot-update publish --out <release folder> --channel <name> --version <v>
                    [--rollout <0-100>] [--kill-switch] [--key-id <id>] [--key-file <file>]
 hot-update verify  --out <release folder> --channel <name> --public-key <file>
+                   [--files-dir <name>]
 hot-update csp     --cdn <origin> [--html <built index.html>]
 ```
 
@@ -72,6 +73,8 @@ Tải nó lên nguyên vẹn; giữ các `files/` cũ, thiết bị có thể v�
 <out>/versions/<version>.json   each built version, unsigned (publish signs it for a channel)
 <out>/<channel>.json            the signed channel manifests: short cache (no-cache)
 ```
+
+**Tên khác cho `files/`:** build với `--files-dir <tên>` (`filesDir` của `buildRelease`), cho cả bản phát hành trên CDN lẫn bản có sẵn, và đưa cùng tên đó cho `createHotUpdate({ filesDir })`, `cachedScripts({ filesDir })` và `hot-update verify --files-dir`. Đó là một tên thư mục gồm chữ cái không dấu, chữ số, `.`, `_` và `-`. Tên này không nằm trong manifest: với ứng dụng dùng tên khác, các file coi như bị thiếu (`DOWNLOAD_FAILED`), nên phiên bản đang có vẫn chạy và phiên bản mới không bị đánh dấu hỏng. Bản phát hành cả gói (`build-app`) luôn dùng `files/`.
 
 Phục vụ nó với **CORS** (`Access-Control-Allow-Origin`) cho origin của shell. Trang `file://` và ứng dụng đóng gói gửi `Origin: null`; `*` là đơn giản nhất, các file là công khai.
 

@@ -46,10 +46,11 @@ It leaves `build.target` to Vite (its default, or what your config sets) and add
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| `preset` | `"tv"`: the defaults for TVs and old engines (see [Running on TVs and old engines](/micro/old-engines)). The options below win over it. | none |
-| `singletons` | The package names (or `@scope/*` patterns) shared as singletons. Replaces the whole list. | `DEFAULT_SINGLETONS`; with `"tv"`, plus `TV_SINGLETONS` |
-| `buildTarget` | `build.target` when the Vite config sets none. `false` leaves Vite's default. | `false`; with `"tv"`, `"chrome68"` (`TV_TARGET`) |
-| `polyfills` | Put `LEGACY_POLYFILLS` first in `index.html`. | `false`; with `"tv"`, `true` |
+| `preset` | `"tv"`: the defaults for TVs and old engines (see [Running on TVs and old engines](/micro/old-engines)); `"webos4"`: for Chrome 53, as plain scripts ([webOS 4](/micro/old-engines#webos-4)). The options below win over it. | none |
+| `singletons` | The package names (or `@scope/*` patterns) shared as singletons. Replaces the whole list. | `DEFAULT_SINGLETONS`; with a preset, plus `TV_SINGLETONS` |
+| `buildTarget` | `build.target` when the Vite config sets none. `false` leaves Vite's default. | `false`; with `"tv"`, `"chrome68"` (`TV_TARGET`); with `"webos4"`, `"chrome53"` (`WEBOS4_TARGET`) |
+| `polyfills` | Put `LEGACY_POLYFILLS` first in `index.html`. | `false`; with a preset, `true` (`"webos4"` adds `WEBOS4_POLYFILLS`) |
+| `classic` | `vite build` writes plain scripts instead of ES modules: `remoteEntry.js` sets a global, a page loads one script. | `false`; with `"webos4"`, `true` |
 | `root` | The folder of the package.json to read. | the current directory |
 
 `sharedSingletons({ root, singletons, preset })` returns the `shared` config alone, for a config that calls `federation()` itself.

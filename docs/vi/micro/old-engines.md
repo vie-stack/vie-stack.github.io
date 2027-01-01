@@ -42,11 +42,39 @@ microFederation({ name: "shell", preset: "tv", buildTarget: "chrome79" });
 microFederation({ name: "shell", polyfills: true });
 ```
 
+## webOS 4 (Chrome 53) {#webos-4}
+
+webOS 4 không có ES module và không có `import()`, và ứng dụng đóng gói của nó mở từ `file:`. Build host và từng mini app với `preset: "webos4"` và `base: "./"`:
+
+```js
+// vite.config.js
+export default defineConfig({
+  base: "./",
+  plugins: [
+    microFederation({
+      name: "news",
+      preset: "webos4",
+      exposes: { "./entry": "./src/entry.tsx" },
+    }),
+  ],
+});
+```
+
+Nó là `preset: "tv"` với các điểm khác sau:
+
+- `build.target: "chrome53"` (`WEBOS4_TARGET`), nên async function và object spread cũng được hạ xuống.
+- `WEBOS4_POLYFILLS` sau `LEGACY_POLYFILLS`: `Object.values`, `Object.entries`, `Object.getOwnPropertyDescriptors`, `padStart`, `padEnd`, `Promise.prototype.finally` và `Symbol.asyncIterator`. Những gì khác mà code của bạn gọi và Chrome 53 thiếu thì bạn tự thêm polyfill (`Element.append`, `AbortController`, ...).
+- `classic: true`: các ES module của bản build được đóng gói lại thành script thường. `remoteEntry.js` của mini app là một script đặt biến global `name` (`remoteEntry.type` là `"global"` trong `mf-manifest.json`). `index.html` của host tải một script.
+
+Cái giá: không phần nào được tải lười, và `import()` một URL ngoài bản build sẽ bị reject, nên host như vậy chỉ tải mini app dạng script thường. `vite dev` vẫn phục vụ ES module: hãy dùng trình duyệt hiện tại ở đó. Source map không được giữ lại.
+
+Cập nhật nóng cho mini app như vậy: [hot-update trên webOS 4](/hot-update/old-engines#webos-4).
+
 ## Subpath polyfills {#polyfills}
 
 Mã nguồn của polyfill là một subpath riêng, `@js-stack/micro/polyfills`: `LEGACY_POLYFILLS`, một chuỗi cho script thường. Preset Vite chỉ tải nó khi polyfill được bật, và ứng dụng không import nó thì không mang theo gì của nó (khoảng 380 B min+gzip khi có). Import nó để đặt script lên trang theo cách khác.
 
-Bản thân package dùng cú pháp mà Chromium 68 chạy được (build với `transform.target: "chrome68"`), dù có preset hay không. Remote dạng ES module cần `<script type="module">` và `import()` động: Chromium 63 trở lên.
+Bản thân package dùng cú pháp mà Chromium 68 chạy được (build với `transform.target: "chrome68"`), dù có preset hay không. Remote dạng ES module cần `<script type="module">` và `import()` động: Chromium 63 trở lên; engine cũ hơn cần [preset webOS 4](/micro/old-engines#webos-4).
 
 ## CI kiểm tra gì
 
@@ -54,6 +82,7 @@ Host và mini app ví dụ của repository dùng `preset: "tv"`.
 
 - `pnpm legacy` phân tích mọi file đã build của package và của host và mini app ví dụ (gồm cả runtime federation và các chunk dùng chung) như ES2020 không có optional chaining và `??` (nên cũng không có top-level await, class field hay logical assignment), quét tìm built-in mới hơn Chromium 68 ngoài những cái đã polyfill, và kiểm tra rằng mọi `index.html` đã build bắt đầu bằng polyfill.
 - `pnpm example:check` chạy ví dụ đã build trong Chrome headless (phiên bản hiện tại): tải, render, mount, unmount, bản dự phòng, singleton dùng chung chỉ tải một lần, từ chối do không tương thích.
+- `pnpm webos4:check` chạy ví dụ build bằng `preset: "webos4"` từ `file:`, trong Chrome headless không có các built-in mà Chrome 53 thiếu. Nó cũng chạy đúng trong Chromium 53 trên máy tính; nó chưa được chạy trên TV.
 
 ## Điều chưa được kiểm tra
 

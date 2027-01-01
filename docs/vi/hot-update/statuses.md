@@ -39,14 +39,14 @@ createHotUpdate({
 
 | Code | Khi nào |
 | --- | --- |
-| `BAD_MANIFEST` | Manifest không phải JSON, có `format` khác, thiếu trường, có đường dẫn không an toàn, hoặc dành cho ứng dụng hay kênh khác. |
+| `BAD_MANIFEST` | Manifest không phải JSON, có `format` khác (kể cả bản phát hành dạng [script thường](/hot-update/old-engines#webos-4) trong ứng dụng không có `scriptRemotes()`, hoặc ngược lại), thiếu trường, có đường dẫn không an toàn, hoặc dành cho ứng dụng hay kênh khác. |
 | `BAD_SIGNATURE` | Chữ ký không khớp, hoặc id khoá không nằm trong `publicKeys`. |
 | `STALE` | `seq` của manifest thấp hơn giá trị thiết bị đã chấp nhận trên kênh đó (một manifest cũ bị phục vụ lại). |
 | `BAD_FILE` | Kích thước hoặc SHA-256 của một file khác với manifest (khi tải về, hoặc khi mở với `verifyOnLaunch`). |
 | `DOWNLOAD_FAILED` | Manifest hoặc một file không tải được (mất mạng, lỗi HTTP, CORS). |
 | `NO_CRYPTO` | Không có `crypto.subtle` và không có tuỳ chọn `crypto`, hoặc `jsCrypto` trên engine không có `BigInt`. Cập nhật bị tắt; bản có sẵn chạy, chữ ký của nó không được kiểm tra. |
 | `STORE_FAILED` | IndexedDB lỗi (không có, đầy, hỏng). Cập nhật bị tắt; bản có sẵn chạy. Với [`appIndexedDb()`](/hot-update/apps#localstorage): không giữ được một gói (trên 4 MB trong localStorage, hoặc hết chỗ). |
-| `LOAD_FAILED` | Một phiên bản đã lưu không tạo thành module được (thiếu file trong kho lưu). Nó bị đánh dấu hỏng; bản có sẵn chạy ngay trong lần mở đó. |
-| `UNVERIFIED_LOAD` | Runtime federation yêu cầu một file của bản phát hành theo URL (classic script hoặc link) thay vì các module đã kiểm tra. |
+| `LOAD_FAILED` | Một phiên bản đã lưu không tạo thành module được, hoặc mã của nó ném lỗi lúc nạp. Nó bị đánh dấu hỏng; bản có sẵn chạy ngay trong lần mở đó. |
+| `UNVERIFIED_LOAD` | Runtime federation yêu cầu một file của bản phát hành theo URL (script hoặc link) thay vì từ các byte đã kiểm tra. |
 
 Khi chính mini app không nạp được, cách xử lý `MicroError` thông thường của host được áp dụng (`LOAD_FAILED`, các bản dự phòng của `@js-stack/micro`: xem [Lỗi](/micro/errors)).

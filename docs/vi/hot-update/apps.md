@@ -6,7 +6,7 @@ order: 16
 
 `@js-stack/hot-update/tauri` cập nhật **toàn bộ gói web** của một ứng dụng mà [`tvs`](/cli/) build cho macOS, Windows, Linux, Android và iOS (Tauri 2), giữa hai lần phát hành lên store. Các mini app của một ứng dụng TV dùng [shell](/hot-update/shell); cả hai dùng chung khóa, chữ ký, kênh, rollout và kill switch.
 
-Nó là tùy chọn: `hotUpdate` trong `tvs.config.ts` thêm một plugin native nhỏ vào ứng dụng, và trang import `@js-stack/hot-update/tauri` (khoảng 4.3 KB min+gzip). Ứng dụng không có hai thứ đó thì không chứa chút code nào của nó.
+Nó là tùy chọn: `hotUpdate` trong `tvs.config.ts` thêm một plugin native nhỏ vào ứng dụng, và trang import `@js-stack/hot-update/tauri` (khoảng 4.5 KB min+gzip). Ứng dụng không có hai thứ đó thì không chứa chút code nào của nó.
 
 ## Một lần mở ứng dụng diễn ra thế nào {#launch}
 
@@ -163,7 +163,7 @@ const updates = createAppUpdate({
 | `app` | identifier native | Id ứng dụng mà gói được ký cho; truyền `hotUpdate.app` của `tvs` (nếu không thì `id` của nó) khi hai cái khác nhau. |
 | `deviceId` | ngẫu nhiên, được lưu | Id dùng cho rollout theo giai đoạn. |
 | `crypto` | `crypto.subtle` | Phần mã hóa dùng để xác minh. |
-| `read` | `fetch`, `no-cache` | Đọc byte của một URL. |
+| `read` | `fetch`, `no-cache` | Đọc byte của một URL: `(url, fresh?)`, với `fresh` thì không cache nào được trả lời. |
 | `native` | IPC của Tauri | Nơi lưu: phía native, hoặc `appIndexedDb()` cho [IndexedDB làm phương án dự phòng](#indexeddb). |
 | `onStatus` | không có | Được gọi mỗi khi trạng thái đổi. |
 

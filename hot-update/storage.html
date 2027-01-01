@@ -158,7 +158,7 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
 <h2 id="room"><a class="anchor" href="#room">Room</a></h2>
 <p>A TV usually has some tens of MB for an app's storage; keep releases small (a mini app is often a few hundred KB). When IndexedDB is missing, full or broken, updates are off (<code>STORE_FAILED</code>) and the built-in copy runs.</p>
 <h2 id="your-own-store"><a class="anchor" href="#your-own-store">Your own store</a></h2>
-<p><code>store</code> takes any <code>HotStore</code>; the default is <code>indexedDbStore()</code>. The repository's tests use <code>fake-indexeddb</code>.</p>
+<p><code>store</code> takes any <code>HotStore</code>; the default is <code>indexedDbStore()</code>. Where IndexedDB has no room (webOS 4), use <a href="/hot-update/old-engines#local-storage"><code>localStorageFallback()</code></a>. The repository's tests use <code>fake-indexeddb</code>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="/hot-update/signatures"><span class="kicker">Previous</span><span>Signatures and hashes</span></a><a class="next" href="/hot-update/platforms"><span class="kicker">Next</span><span>Platforms</span></a></nav>
 <p class="doc-foot"><a href="https://github.com/vie-stack/vie-stack.github.io/blob/main/docs/en/hot-update/storage.md">Edit this page</a> · <a href="https://github.com/vie-stack/stack">Source</a></p>
 </article>

@@ -148,17 +148,31 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
 <div class="kicker">@js-stack/hot-update</div>
 <h1>Choosing the version at launch</h1>
 <p class="standfirst">How each launch picks the built-in, pending, active or last good version, and when a version is rolled back.</p>
-<details class="mobile-toc"><summary>On this page</summary><ul><li class="l2"><a href="#bad-versions">Bad versions</a></li><li class="l2"><a href="#what-launch-says">What launch() says</a></li><li class="l2"><a href="#the-ready-timer">The ready timer</a></li><li class="l2"><a href="#timeline-of-an-update">Timeline of an update</a></li></ul></details>
+<details class="mobile-toc"><summary>On this page</summary><ul><li class="l3"><a href="#store-failed">A store that does not answer</a></li><li class="l2"><a href="#the-built-in-version-is-the-floor">The built-in version is the floor</a></li><li class="l2"><a href="#bad-versions">Bad versions</a></li><li class="l2"><a href="#go-back">Going back to the built-in version</a></li><li class="l2"><a href="#what-launch-says">What launch() says</a></li><li class="l2"><a href="#the-ready-timer">The ready timer</a></li><li class="l2"><a href="#timeline-of-an-update">Timeline of an update</a></li></ul></details>
 <p>At each launch, before the mini app loads, <code>decideLaunch</code> (exported and pure) picks what runs:</p>
 <ol class="steps">
+<li><div class="box"><b>Stored versions that are not newer than the built-in one are dropped</b><span>with their files: a store update brought the newer copy. It needs no network.</span></div></li>
 <li><div class="box"><b>Kill switch on</b><span>(seen in the last manifest): the built-in version.</span></div></li>
 <li><div class="box"><b>A pending version</b><span>(downloaded in an earlier launch) becomes the active one, with 0 failed starts.</span></div></li>
 <li><div class="box"><b>The active version failed</b><span>it missed its <code>readyTimeout</code> in the last launch, or was launched <code>maxFailedStarts</code> times (2) in a row without <code>markReady()</code>: the app crashed, hung or was closed before it worked. It is marked bad, and the last good version runs if it is still stored, else the built-in one.</span></div></li>
 <li><div class="box"><b>Otherwise</b><span>the active stored version, or the built-in copy when nothing is stored. The launch of a stored version is counted until <code>markReady()</code>.</span></div></li>
 </ol>
-<p>At load, the stored version's manifest signature and every file's SHA-256 are checked again (<code>verifyOnLaunch</code>, on by default). If that fails (a corrupted store), the version is marked bad and the built-in copy runs in the same launch.</p>
+<p>At load, the stored version's manifest signature and every file's SHA-256 are checked again (<code>verifyOnLaunch</code>, on by default). If that fails (a changed or damaged copy), the version is marked bad and the built-in copy runs in the same launch.</p>
+<p>The same happens when the version's code throws while it loads: when the remote entry runs, in its <code>init()</code>, or when the <code>./entry</code> module does. No reload is needed. A version that loads and fails later (it never shows its first screen) is what <code>markReady()</code> is for.</p>
+<h3 id="store-failed"><a class="anchor" href="#store-failed">A store that does not answer</a></h3>
+<p>When the store does not give the version (IndexedDB does not answer, a file is missing), that says nothing about the version. The built-in copy runs in that launch only (<code>rolledBack.reason: &quot;store-failed&quot;</code>), the version is not marked bad, and the next launch tries it again. After 3 such launches in a row it is dropped, and the next check downloads it again.</p>
+<h2 id="the-built-in-version-is-the-floor"><a class="anchor" href="#the-built-in-version-is-the-floor">The built-in version is the floor</a></h2>
+<p>A device never runs a version older than the one in its store package: neither one it kept from before a store update, nor one a channel names. Versions are compared as numbers (<code>3</code> is newer than <code>2.1.0</code>, a pre-release is older than its release). Two that are not numbers, such as a commit's hash, have no order: only the same one is dropped.</p>
 <h2 id="bad-versions"><a class="anchor" href="#bad-versions">Bad versions</a></h2>
 <p>A version marked bad is never activated or downloaded again on that device (a later check reports <code>rejected</code>). Publish a fixed build under a new version.</p>
+<h2 id="go-back"><a class="anchor" href="#go-back">Going back to the built-in version</a></h2>
+<p>When your server says that there is no update any more, go back to the version in the store package:</p>
+<pre data-lang="ts"><code><span class="k">import</span> { goBackToBuiltin } <span class="k">from</span> <span class="s">&quot;@js-stack/hot-update/builtin&quot;</span>;
+
+<span class="k">if</span> (!(<span class="k">await</span> goBackToBuiltin(updates))) location.reload(); <span class="c">// or leave it to the next launch</span></code></pre>
+<p>It waits for a running check, forgets the stored versions of this mini app and deletes the files only they use. Other mini apps keep theirs.</p>
+<ul><li>It resolves <code>true</code> when the built-in version is what runs in this launch: it runs already, or nothing was loaded yet. Call it before the mini app loads and no reload is needed.</li><li>It resolves <code>false</code> when a stored version runs now: it goes on from memory, and the built-in one runs from the next launch or after a reload.</li></ul>
+<p>The versions are not marked bad, so a later check takes what the channel names. Stop checking (<code>checkOnStart: false</code>), or publish the built-in version on the channel.</p>
 <h2 id="what-launch-says"><a class="anchor" href="#what-launch-says">What <code>launch()</code> says</a></h2>
 <p><code>updates.launch()</code> (and the promise of <code>start()</code>) gives what runs now:</p>
 <pre data-lang="ts"><code><span class="k">interface</span> Launch {
@@ -169,7 +183,7 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
   rolledBack?: {
     <span class="k">from</span>: string;
     to: string | <span class="k">null</span>;
-    reason: <span class="s">&quot;not-ready&quot;</span> | <span class="s">&quot;failed-starts&quot;</span> | <span class="s">&quot;load-failed&quot;</span> | <span class="s">&quot;killed&quot;</span>;
+    reason: <span class="s">&quot;not-ready&quot;</span> | <span class="s">&quot;failed-starts&quot;</span> | <span class="s">&quot;load-failed&quot;</span> | <span class="s">&quot;store-failed&quot;</span> | <span class="s">&quot;killed&quot;</span>;
   };
   <span class="c">// Set when a downloaded version became active at this launch.</span>
   applied?: string;
@@ -181,7 +195,7 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="/hot-update/channels"><span class="kicker">Previous</span><span>Channels, rollout and kill switch</span></a><a class="next" href="/hot-update/verification"><span class="kicker">Next</span><span>How every chunk is verified</span></a></nav>
 <p class="doc-foot"><a href="https://github.com/vie-stack/vie-stack.github.io/blob/main/docs/en/hot-update/launch.md">Edit this page</a> · <a href="https://github.com/vie-stack/stack">Source</a></p>
 </article>
-<aside class="toc" aria-label="On this page"><div class="kicker">On this page</div><ul><li class="l2"><a href="#bad-versions">Bad versions</a></li><li class="l2"><a href="#what-launch-says">What launch() says</a></li><li class="l2"><a href="#the-ready-timer">The ready timer</a></li><li class="l2"><a href="#timeline-of-an-update">Timeline of an update</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><div class="kicker">On this page</div><ul><li class="l3"><a href="#store-failed">A store that does not answer</a></li><li class="l2"><a href="#the-built-in-version-is-the-floor">The built-in version is the floor</a></li><li class="l2"><a href="#bad-versions">Bad versions</a></li><li class="l2"><a href="#go-back">Going back to the built-in version</a></li><li class="l2"><a href="#what-launch-says">What launch() says</a></li><li class="l2"><a href="#the-ready-timer">The ready timer</a></li><li class="l2"><a href="#timeline-of-an-update">Timeline of an update</a></li></ul></aside>
 </div></main>
 <footer class="foot"><div class="wrap foot-in"><span>vie-stack</span><a href="https://github.com/vie-stack">github.com/vie-stack</a></div></footer>
 <script>(function(d){var b=document.getElementById("theme");if(!b)return;b.hidden=false;b.addEventListener("click",function(){var c=d.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=c==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}})})(document.documentElement)</script>

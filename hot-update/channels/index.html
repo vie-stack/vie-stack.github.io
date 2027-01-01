@@ -161,7 +161,7 @@ pnpm exec hot-update publish --out release/news --channel production --version 1
 <h2 id="kill-switch"><a class="anchor" href="#kill-switch">Kill switch</a></h2>
 <pre data-lang="bash"><code>pnpm exec hot-update publish --out release/news --channel production --version 1.5.0 --kill-switch</code></pre>
 <p>Devices that see it stop updating and run the built-in copy from their next launch (status <code>killed</code>), until a manifest without it is published.</p>
-<p>Pointing a channel at the built-in version's number sends devices back to the built-in copy without the kill switch.</p>
+<p>Pointing a channel at the built-in version's number sends devices back to the built-in copy without the kill switch. So does an older version than the built-in one.</p>
 <h2 id="compat"><a class="anchor" href="#compat">Compat: what needs a store update</a></h2>
 <p>Before downloading, a release is checked against the shell:</p>
 <ul><li><code>minShell</code> (the CLI's <code>--min-shell</code>): the shell's <code>shellVersion</code> must be at least this.</li><li><code>shared</code>: the shared dependencies the mini app was built against (from its <code>mf-manifest.json</code>), checked with the rules of <code>@js-stack/micro</code> (<code>checkShared</code>, see <a href="/micro/compat">Compat rules</a>): a singleton the shell provides must be in the mini app's <code>requiredVersion</code>.</li></ul>

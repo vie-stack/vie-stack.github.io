@@ -161,7 +161,7 @@ pnpm exec hot-update publish --out release/news --channel production --version 1
 <h2 id="cong-tac-ngat"><a class="anchor" href="#cong-tac-ngat">Công tắc ngắt</a></h2>
 <pre data-lang="bash"><code>pnpm exec hot-update publish --out release/news --channel production --version 1.5.0 --kill-switch</code></pre>
 <p>Thiết bị thấy nó sẽ ngừng cập nhật và chạy bản có sẵn từ lần mở sau (trạng thái <code>killed</code>), cho đến khi một manifest không có nó được phát hành.</p>
-<p>Trỏ một kênh tới số phiên bản của bản có sẵn sẽ đưa thiết bị về bản có sẵn mà không cần công tắc ngắt.</p>
+<p>Trỏ một kênh tới số phiên bản của bản có sẵn sẽ đưa thiết bị về bản có sẵn mà không cần công tắc ngắt. Một phiên bản cũ hơn bản có sẵn cũng vậy.</p>
 <h2 id="compat"><a class="anchor" href="#compat">Tương thích: khi nào cần cập nhật store</a></h2>
 <p>Trước khi tải về, bản phát hành được kiểm tra với shell:</p>
 <ul><li><code>minShell</code> (<code>--min-shell</code> của CLI): <code>shellVersion</code> của shell phải ít nhất bằng giá trị này.</li><li><code>shared</code>: các dependency dùng chung mà mini app được build cùng (từ <code>mf-manifest.json</code> của nó), kiểm tra theo quy tắc của <code>@js-stack/micro</code> (<code>checkShared</code>, xem <a href="/vi/micro/compat">Quy tắc tương thích</a>): một singleton mà shell cung cấp phải nằm trong <code>requiredVersion</code> của mini app.</li></ul>

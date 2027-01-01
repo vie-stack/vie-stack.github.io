@@ -6,7 +6,7 @@ order: 16
 
 `@js-stack/hot-update/tauri` updates the **whole web bundle** of an app that [`tvs`](/cli/) builds for macOS, Windows, Linux, Android and iOS (Tauri 2), between store releases. The mini apps of a TV app use the [shell](/hot-update/shell) instead; both share the keys, the signatures, the channels, the rollout and the kill switch.
 
-It is opt-in: `hotUpdate` in `tvs.config.ts` adds a small native plugin to the app, and the page imports `@js-stack/hot-update/tauri` (about 4.3 KB min+gzip). An app without them has none of its code.
+It is opt-in: `hotUpdate` in `tvs.config.ts` adds a small native plugin to the app, and the page imports `@js-stack/hot-update/tauri` (about 4.5 KB min+gzip). An app without them has none of its code.
 
 ## How a launch runs {#launch}
 
@@ -163,7 +163,7 @@ const updates = createAppUpdate({
 | `app` | the native identifier | The app id the bundles are signed for; pass `tvs`'s `hotUpdate.app` (else its `id`) when they differ. |
 | `deviceId` | random, kept | The id for staged rollouts. |
 | `crypto` | `crypto.subtle` | The crypto to verify with. |
-| `read` | `fetch`, `no-cache` | Reads a URL's bytes. |
+| `read` | `fetch`, `no-cache` | Reads a URL's bytes: `(url, fresh?)`, where with `fresh` no cache may answer. |
 | `native` | Tauri's IPC | The store: the native side, or `appIndexedDb()` for [IndexedDB as a fallback](#indexeddb). |
 | `onStatus` | none | Called with every status change. |
 

@@ -54,6 +54,7 @@ if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
 | `app` | `string` | Tên federation của mini app, như đã đăng ký trong host. Bắt buộc. |
 | `url` | `string` | Thư mục phát hành của nó trên CDN: `<url><channel>.json` và `<url>files/…`. Bắt buộc. |
 | `builtin` | `string` | Thư mục bản có sẵn trong gói trên store (tương đối với trang hoặc tuyệt đối): `<builtin>builtin.json` và `<builtin>files/…`. Bắt buộc. |
+| `filesDir` | `string` | Tên thư mục chứa file ở cả hai nơi: `--files-dir` của CLI. Một tên thư mục đơn. Mặc định `"files"`. |
 | `publicKeys` | `Record<string, PublicKeyJwk>` | Các khoá có thể dùng để ký bản phát hành, theo id khoá. Hai khoá trong lúc [xoay vòng khoá](/hot-update/keys#rotation). Bắt buộc. |
 | `shellVersion` | `string` | Phiên bản của gói trên store này, so với `minShell` của bản phát hành (semver). Bắt buộc. |
 | `channel` | `string` | Kênh theo dõi. Mặc định `"production"`. |
@@ -63,12 +64,12 @@ if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
 | `maxFailedStarts` | `number` | Số lần mở liên tiếp không có `markReady()` sau đó phiên bản đã lưu bị quay lại. Mặc định `2`. |
 | `checkOnStart` | `boolean \| number` | Kiểm tra cập nhật ngay sau `start()` (`true`), sau ngần ấy mili giây, hoặc chỉ khi bạn gọi `check()` (`false`). Mặc định `true`. |
 | `crypto` | `HotCrypto` | Kiểm tra SHA-256 và chữ ký. Mặc định `webCrypto()` (`crypto.subtle` của engine); `jsCrypto` từ `@js-stack/hot-update/js-crypto` khi không có nó. |
-| `store` | `HotStore` | Nơi giữ các phiên bản. Mặc định `indexedDbStore()` (database `js-stack-hot-update`). |
-| `read` | `(url) => Promise<Uint8Array>` | Đọc một URL. Mặc định `readUrl`: `fetch` (`cache: "no-store"`), hoặc `XMLHttpRequest` cho URL `file:` (ứng dụng đóng gói). |
+| `store` | `HotStore` | Nơi giữ các phiên bản. Mặc định `indexedDbStore()` (database `js-stack-hot-update`); [`localStorageFallback()`](/hot-update/old-engines#local-storage) khi nó không đủ chỗ. |
+| `read` | `(url, fresh?) => Promise<Uint8Array>` | Đọc một URL. Mặc định `readUrl`: `fetch` (`cache: "no-store"`), hoặc `XMLHttpRequest` cho URL `file:` (ứng dụng đóng gói). Với `fresh` thì không cache nào được trả lời: `readUrl` thêm một query vào URL. Hàm của riêng bạn cũng phải làm vậy. |
 | `verifyOnLaunch` | `boolean` | Băm lại mọi file đã lưu ở mỗi lần mở trước khi chạy (bắt được kho lưu bị hỏng). Mặc định `true`. |
 | `reload` | `() => void` | Cách `applyNow()` khởi động lại ứng dụng. Mặc định `location.reload()`. |
 | `onStatus` | `(status: HotUpdateStatus) => void` | Được gọi ở mỗi lần đổi trạng thái (xem [Trạng thái và lỗi](/hot-update/statuses)). |
-| `moduleEnv` | `ModuleEnv` | Cách tạo module từ các byte đã kiểm tra. Mặc định URL `blob:` và `import()`. Dùng cho test. |
+| `moduleEnv` | `ModuleEnv` | Cách chạy một bản phát hành từ các byte đã kiểm tra. Mặc định URL `blob:` và `import()`; [`scriptRemotes()`](/hot-update/old-engines#webos-4) cho script thường. |
 
 ## Object `HotUpdate`
 

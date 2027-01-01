@@ -27,4 +27,4 @@ A TV usually has some tens of MB for an app's storage; keep releases small (a mi
 
 ## Your own store
 
-`store` takes any `HotStore`; the default is `indexedDbStore()`. The repository's tests use `fake-indexeddb`.
+`store` takes any `HotStore`; the default is `indexedDbStore()`. Where IndexedDB has no room (webOS 4), use [`localStorageFallback()`](/hot-update/old-engines#local-storage). The repository's tests use `fake-indexeddb`.

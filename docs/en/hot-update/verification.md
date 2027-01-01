@@ -25,7 +25,8 @@ So hot-update does not let the browser fetch any file of the release.
 | `remoteEntry.js` | federation `loadEntry` hook | `import()` of its verified `blob:` |
 | chunks imported by other chunks | no hook: the browser's module loader | rewritten to verified `blob:` URLs (links) |
 | CSS of an expose, assets by `new URL(…)` | no hook | rewritten (links) |
-| a classic-script entry, preloads by URL | `createScript`, `createLink` | refused (`UNVERIFIED_LOAD`): ES module releases only |
+| a [plain script](/hot-update/old-engines#webos-4) `remoteEntry.js` | federation `loadEntry` hook | a script tag with its verified `blob:` |
+| a script or a preload by URL | `createScript`, `createLink` | refused (`UNVERIFIED_LOAD`) |
 
 ## Fail closed {#fail-closed}
 
@@ -35,9 +36,15 @@ The virtual base looks like `http://<app>-<version>-<n>.hot-update.invalid/`. Th
 
 The CLI checks all of it (see [Mini app build](/hot-update/mini-app-build)):
 
-- an ES module remote entry (`remoteEntry.type: "module"`, the preset's default),
+- an ES module remote entry (`remoteEntry.type: "module"`, the preset's default), or one plain script with no other `.js` file and no `import()`,
 - no static import cycle between chunks (dynamic imports may form cycles),
 - no static or constant dynamic import of a URL outside the release, and no bare specifier,
 - `base: "./"`, `build.modulePreload: false`, `build.cssCodeSplit: false`.
 
 An `import()` with a computed specifier is left as it is; it cannot reach a file of the release unverified, for the reason above. The CLI lists them as warnings.
+
+## A damaged answer in a cache {#damaged-cache}
+
+A CDN may once answer a file with damaged bytes and let it be kept for a year. A file that is refused, or does not come, is therefore asked for once more with a query on its URL (`?fresh=<random>`), which no cache has seen. A good file is asked for once, by its own URL.
+
+Chromium before 64 has no `cache` option for `fetch`, so there the channel is asked for with such a query at every check: an old copy cannot hide a new version. The CDN must answer a URL with a query it does not know as it answers the URL without it.
