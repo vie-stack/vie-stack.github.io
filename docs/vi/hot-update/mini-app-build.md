@@ -34,7 +34,7 @@ export default defineConfig({
 
 ## Bản phát hành phải như thế nào
 
-Remote entry là ES module (mặc định của preset), hoặc một script thường cho engine không có `import()` (xem [webOS 4](/hot-update/old-engines#webos-4)). CLI từ chối một bản build mà nó không kiểm tra được và nói lý do:
+Remote entry là ES module (mặc định của preset), hoặc script thường cho engine không có `import()` (xem [webOS 4](/hot-update/old-engines#webos-4)). CLI từ chối một bản build mà nó không kiểm tra được và nói lý do:
 
 - **Vòng import tĩnh giữa các chunk.** URL `blob:` của một module được tạo sau URL của những gì nó import, nên một vòng không có thứ tự. Rolldown hiếm khi tạo ra vòng; nếu CLI báo, hãy đổi cách chia chunk (`build.rollupOptions.output.manualChunks` hoặc `advancedChunks`). Import động có thể tạo vòng.
 - **Import một URL nằm ngoài bản phát hành**, tĩnh hoặc import động với specifier hằng.

@@ -154,6 +154,7 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
 <h2 id="khong-phai-cache-storage-khong-phai-service-worker"><a class="anchor" href="#khong-phai-cache-storage-khong-phai-service-worker">Không phải Cache Storage, không phải service worker</a></h2>
 <ul><li>webOS xoá Cache Storage và các service worker đã đăng ký khi ứng dụng bị đóng; IndexedDB thì còn.</li><li>Ứng dụng Tizen đóng gói chạy từ URL <code>file:</code>, nơi không đăng ký được service worker.</li></ul>
 <h2 id="don-dep"><a class="anchor" href="#don-dep">Dọn dẹp</a></h2>
+<p>Một lần tải bị ngắt giữa chừng (mất mạng, ứng dụng bị đóng) không ảnh hưởng đến phiên bản đang chạy, và lần kiểm tra sau chỉ tải những file còn thiếu. Phần đã tải được giữ lại cho đến khi kênh trỏ tới phiên bản khác.</p>
 <p>Sau <code>markReady()</code> và sau mỗi lần tải về, các phiên bản không phải đang dùng, đang chờ hay tốt gần nhất bị xoá, rồi đến các file không phiên bản nào đã lưu còn dùng.</p>
 <h2 id="dung-luong"><a class="anchor" href="#dung-luong">Dung lượng</a></h2>
 <p>Một TV thường cho vài chục MB để lưu trữ cho một ứng dụng; hãy giữ bản phát hành nhỏ (một mini app thường vài trăm KB). Khi IndexedDB không có, đầy hoặc hỏng, cập nhật bị tắt (<code>STORE_FAILED</code>) và bản có sẵn chạy.</p>

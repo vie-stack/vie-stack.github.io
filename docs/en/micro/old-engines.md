@@ -66,9 +66,34 @@ It is `preset: "tv"` with these differences:
 - `WEBOS4_POLYFILLS` after `LEGACY_POLYFILLS`: `Object.values`, `Object.entries`, `Object.getOwnPropertyDescriptors`, `padStart`, `padEnd`, `Promise.prototype.finally` and `Symbol.asyncIterator`. What else your own code calls that Chrome 53 lacks is yours to polyfill (`Element.append`, `AbortController`, ...).
 - `classic: true`: the ES modules of the build are bundled again into plain scripts. A mini app's `remoteEntry.js` is one script that sets the global `name` (`remoteEntry.type` is `"global"` in `mf-manifest.json`). A host's `index.html` loads one script.
 
-What it costs: nothing is loaded lazily, and an `import()` of any URL outside the build rejects, so such a host loads plain script mini apps only. `vite dev` still serves ES modules: use a current browser there. No source maps are kept.
+What it costs: nothing is loaded lazily unless you [split](#split) the mini app, and an `import()` of any URL outside the build rejects, so such a host loads plain script mini apps only. `vite dev` still serves ES modules: use a current browser there. No source maps are kept.
 
 Hot updates of such a mini app: [hot-update on webOS 4](/hot-update/old-engines#webos-4).
+
+### Several files {#split}
+
+`split: true` keeps the chunks of a mini app as files of their own, each a plain script:
+
+```js
+microFederation({
+  name: "news",
+  preset: "webos4",
+  split: true,
+  exposes: { "./entry": "./src/entry.tsx" },
+});
+```
+
+- **`remoteEntry.js` is small** (about 30 KB, 9 KB gzip) and only starts the rest. An `import()` in your code loads its file when it is called, not at the start.
+- **Libraries are apart from your code.** What `node_modules` holds is in `assets/libs-<hash>.js`, and what only lazy parts use of it in `assets/libs-lazy-<hash>.js`. An update of your own code leaves both files as they are, so a TV with hot updates does not download them again. They do change when your code starts to use another export of a library: unused exports are left out.
+- **`split: { libraries: ["/src/vendor/"] }`** adds code that is not in `node_modules` to those files: a part of its path, or a pattern.
+- **File names have the hash of what is in them**, and files name each other without it: a change in one file changes no other but `remoteEntry.js`.
+- **Choose other files** with Vite's `build.rolldownOptions.output.codeSplitting.groups`, which go before the libraries'. Aim for 20 files or fewer; the build warns above that. A few of them are the federation plugin's, and the copies of shared packages (Solid) that run only when the host has none.
+- **A plugin that lowers the output** (Babel, for syntax an old engine runs slowly) works with it and needs no code of yours. It may change the chunks or the written scripts, up to `writeBundle`: helpers it adds around a script are moved into the script's own call, and the file is named by what is in it then. A plugin that asks for one classic script (`output.format: "iife"`) fails the build: turn that part of it off, the scripts are made here.
+- **A lazy part that does not load, or throws, rejects its `import()`** with an error that names the file. Show it; the next `import()` asks again.
+- **No `eval`**, and no global but `name`: a page needs no `'unsafe-eval'`, and two versions do not mix.
+- **The host needs nothing:** the loader is in `remoteEntry.js`. One host runs mini apps of either kind.
+
+In a desktop Chromium 53, a stored mini app of 1.4 MB, 0.55 MB of it lazy, showed its first screen after 1296 ms in several files and 1464 ms in one script; compiling took 46 ms in place of 125 ms (medians of 11 starts). It has not run on a TV yet. A mini app with little lazy code gains little: measure yours.
 
 ## The polyfills subpath {#polyfills}
 

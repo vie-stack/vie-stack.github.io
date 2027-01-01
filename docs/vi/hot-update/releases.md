@@ -46,11 +46,13 @@ Tuỳ chọn `builtin` của shell trỏ tới nó (`"./builtin/news/"`).
 hot-update keygen  --out <dir> [--key-id <id>]
 hot-update build   --dir <built mini app> --out <release folder> --version <v>
                    [--channel <name>] [--rollout <0-100>] [--kill-switch] [--min-shell <v>]
-                   [--app <name>] [--files-dir <name>] [--key-id <id>] [--key-file <file>]
+                   [--app <name>] [--files-dir <name>] [--readable-names] [--channel-in-files]
+                   [--key-id <id>] [--key-file <file>]
 hot-update publish --out <release folder> --channel <name> --version <v>
                    [--rollout <0-100>] [--kill-switch] [--key-id <id>] [--key-file <file>]
+                   [--files-dir <name>] [--channel-in-files]
 hot-update verify  --out <release folder> --channel <name> --public-key <file>
-                   [--files-dir <name>]
+                   [--files-dir <name>] [--channel-in-files]
 hot-update csp     --cdn <origin> [--html <built index.html>]
 ```
 
@@ -75,6 +77,12 @@ Tải nó lên nguyên vẹn; giữ các `files/` cũ, thiết bị có thể v�
 ```
 
 **Tên khác cho `files/`:** build với `--files-dir <tên>` (`filesDir` của `buildRelease`), cho cả bản phát hành trên CDN lẫn bản có sẵn, và đưa cùng tên đó cho `createHotUpdate({ filesDir })`, `cachedScripts({ filesDir })` và `hot-update verify --files-dir`. Đó là một tên thư mục gồm chữ cái không dấu, chữ số, `.`, `_` và `-`. Tên này không nằm trong manifest: với ứng dụng dùng tên khác, các file coi như bị thiếu (`DOWNLOAD_FAILED`), nên phiên bản đang có vẫn chạy và phiên bản mới không bị đánh dấu hỏng. Bản phát hành cả gói (`build-app`) luôn dùng `files/`.
+
+**Tên file dễ đọc:** build với `--readable-names` (`readableNames: true` của `buildRelease`), mỗi file giữ phần cuối của đường dẫn mà bản build đặt cho nó: `files/hls-3aY0_cgp.js`. File không có hash nội dung trong tên được thêm 8 ký tự đầu của SHA-256 (`remoteEntry-1f0c2a9b.js`); file có hash trông giống một từ hay một con số, và file có tên mà một nội dung khác đã dùng trong thư mục, cũng vậy. Tên nằm trong manifest đã ký. CLI không build hay ký, và ứng dụng từ chối (`BAD_MANIFEST`), tên không phải một tên file đơn (có dấu gạch chéo, gạch chéo ngược, `..`, query, scheme, hoặc rỗng) và tên mà hai nội dung dùng chung, không phân biệt chữ hoa chữ thường.
+
+Mọi bước kiểm tra vẫn dựa trên toàn bộ SHA-256, và kho lưu trên thiết bị cũng vậy: cùng một nội dung dưới tên khác không bị tải lại. Nó dùng được với bản một script và bản `split`, với `filesDir`, với `cachedScripts` và cho bản có sẵn; `verify` không cần tuỳ chọn nào. **Ứng dụng đã cài chỉ đọc được các tên này từ phiên bản của package có hỗ trợ chúng**: phiên bản cũ hơn tìm `files/<sha256>.<ext>`, ở lại phiên bản đang có (`DOWNLOAD_FAILED`) và không đánh dấu phiên bản mới là hỏng. Hãy phát hành ứng dụng trước, rồi mới build với tuỳ chọn này. Bản phát hành không có tên vẫn chạy như trước. Bản phát hành cả gói (`build-app`) không có tuỳ chọn này.
+
+**Manifest của kênh nằm trong thư mục file:** với `--channel-in-files` (`channelInFiles`), `build`, `publish` và `verify` đặt nó ở `<out>/<thư mục file>/<kênh>.json` (`static/production.json` với `--files-dir static`), cho host chỉ phục vụ riêng thư mục đó. `createHotUpdate` vẫn đọc `<url><kênh>.json`, nằm cạnh thư mục đó: host phải trỏ địa chỉ này tới file. Chỉ cache nó trong thời gian ngắn, khác với các file xung quanh.
 
 Phục vụ nó với **CORS** (`Access-Control-Allow-Origin`) cho origin của shell. Trang `file://` và ứng dụng đóng gói gửi `Origin: null`; `*` là đơn giản nhất, các file là công khai.
 

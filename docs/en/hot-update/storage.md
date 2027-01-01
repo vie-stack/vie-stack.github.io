@@ -19,6 +19,8 @@ Versions are kept in **IndexedDB**: one database, `js-stack-hot-update`, with fi
 
 ## Cleanup
 
+A download that is cut (no network, the app is closed) leaves the running version alone, and the next check fetches only the files that did not come. What came is kept until the channel names another version.
+
 After `markReady()` and after each download, versions that are not active, pending or last good are deleted, then files no stored version uses.
 
 ## Room

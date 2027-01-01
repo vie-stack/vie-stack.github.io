@@ -154,6 +154,7 @@ h1{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:500;letter-spacing:-.045em;lin
 <h2 id="not-cache-storage-not-a-service-worker"><a class="anchor" href="#not-cache-storage-not-a-service-worker">Not Cache Storage, not a service worker</a></h2>
 <ul><li>webOS clears Cache Storage and service worker registrations when an app is closed; IndexedDB stays.</li><li>Packaged Tizen apps run from <code>file:</code> URLs, where service workers cannot be registered.</li></ul>
 <h2 id="cleanup"><a class="anchor" href="#cleanup">Cleanup</a></h2>
+<p>A download that is cut (no network, the app is closed) leaves the running version alone, and the next check fetches only the files that did not come. What came is kept until the channel names another version.</p>
 <p>After <code>markReady()</code> and after each download, versions that are not active, pending or last good are deleted, then files no stored version uses.</p>
 <h2 id="room"><a class="anchor" href="#room">Room</a></h2>
 <p>A TV usually has some tens of MB for an app's storage; keep releases small (a mini app is often a few hundred KB). When IndexedDB is missing, full or broken, updates are off (<code>STORE_FAILED</code>) and the built-in copy runs.</p>

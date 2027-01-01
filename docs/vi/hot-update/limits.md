@@ -5,7 +5,7 @@ order: 15
 ---
 
 - **Chỉ mini app.** Shell (trang host, runtime federation, singleton dùng chung) được cập nhật qua store; config, CSP và quyền của ứng dụng cũng vậy.
-- **Bản phát hành ES module**, build với `base: "./"`, không preload module và một file CSS, không có vòng import tĩnh giữa các chunk (CLI kiểm tra), **hoặc một script thường** cho [webOS 4](/hot-update/old-engines#webos-4): không có SystemJS. Một ứng dụng chỉ chạy một trong hai loại. Xem [Build của mini app](/hot-update/mini-app-build).
+- **Bản phát hành ES module**, build với `base: "./"`, không preload module và một file CSS, không có vòng import tĩnh giữa các chunk (CLI kiểm tra), **hoặc script thường** cho [webOS 4](/hot-update/old-engines#webos-4): không có SystemJS. Một ứng dụng chỉ chạy một trong hai loại. Xem [Build của mini app](/hot-update/mini-app-build).
 - **Bộ nhớ**: mỗi lần mở giữ các file của bản phát hành dưới dạng URL `blob:` suốt vòng đời của trang, và băm tất cả trước khi chạy (`verifyOnLaunch`).
 - **Mỗi lần mở một phiên bản**: phiên bản mới chạy sau khi tải lại (`applyNow()` hoặc lần mở sau), hoặc trước khi mini app được nạp ([trong lúc khởi động](/hot-update/launch#at-start)), không bao giờ chạy cạnh phiên bản cũ.
 - **Bản có sẵn được tin cậy**: nó đi kèm gói trên store. Nó vẫn được đối chiếu với manifest đã ký khi có crypto.
