@@ -56,6 +56,24 @@ createPlayer(element)
 
 `hls()` plays with hls.js wherever the browser has Media Source (`window.MediaSource`), TV engines included. Only a browser without it, such as iOS Safari, plays with its own HLS, and then hls.js is not loaded. A browser with neither gets an `error` with code `load`.
 
+## The platform's own HLS player {#native-hls}
+
+`nativeHls()` plays the same URLs with the `<video>` alone, also where there is Media Source, and loads no library. Choose one per platform, here the TV's own player on LG webOS and hls.js elsewhere:
+
+```js
+import { hls } from "@js-stack/player/hls";
+import { isWebOS, nativeHls } from "@js-stack/player/native-hls";
+
+createPlayer(element, { autoplay: true })
+  .use(isWebOS() ? nativeHls({ startBitrate: 2240000 }) : hls())
+  .load("https://cdn.example.com/live/master.m3u8");
+```
+
+- Both plugins are named `hls`: a `{ provider: "hls", id }` source and the `provider` of an error are the same with either, and with both in use the one added last plays.
+- `startBitrate` (bits per second) is the bitrate the stream starts at on LG webOS TVs (3.0 and later, [LG's `bps.start`](https://webostv.developer.lge.com/develop/guides/mediaoption-parameter)). webOS takes it only from the type of a `<source>` element, so the stream is then loaded through one in place of `video.src`. On other platforms the option does nothing.
+- A stream that fails to load gives an `error` with code `load` both ways. With a `<source>`, `detail` is the element's `error` event.
+- `isWebOS()` is whether the user agent is an LG webOS TV's. Any condition of your own works as well.
+
 ## Shaka (DASH, HLS, DRM) {#shaka}
 
 ```js
@@ -91,9 +109,11 @@ createPlayer(element).use(drm).load("https://cdn.example.com/movie.mpd");
 | Errors     | `load` (network, not found), `playback` | `load` (network), `drm` (key system), `playback` (media, after one recovery) | `load` (network), `drm`, `playback` |
 | Live       | -                                       | yes (`duration` is 0)                                            | yes (`duration` is 0)                    |
 
-All three do play, pause, seek, mute, `setVolume`, `timeupdate`, `ended`, `start`, `loop` and `controls` (the browser's own). `player.video` is the `<video>` element once ready.
+`nativeHls()` loads nothing, leaves DRM and live to the platform's player, and has the errors of MP4.
+
+All of them do play, pause, seek, mute, `setVolume`, `timeupdate`, `ended`, `start`, `loop` and `controls` (the browser's own). `player.video` is the `<video>` element once ready.
 
 ## Limits {#limits}
 
 - hls.js and Shaka Player are not ours: check that the versions you load support your oldest TV. Shaka tests Tizen and webOS; hls.js needs Media Source Extensions.
-- Not tested on TV hardware yet, and DRM streams are not tested here beyond passing the config through.
+- Not tested on TV hardware yet, the start bitrate of `nativeHls()` included, and DRM streams are not tested here beyond passing the config through.

@@ -11,7 +11,7 @@ source: https://github.com/vie-stack/stack
 ## What it gives you
 
 - **One API for all**: `createPlayer(element, options)`, the plugins it may use added with `.use(plugin)`, and a URL or `{ provider, id }` played with `.load(source)`; then `play`, `pause`, `seek`, `mute`, `setVolume`, `destroy`, and the events `ready`, `play`, `pause`, `ended`, `timeupdate` and `error`.
-- **Opt-in plugins**: `youtube()` from `@js-stack/player/youtube`, `tiktok()`, `mp4()`, `hls()`, `shaka()` from `/tiktok`, `/mp4`, `/hls`, `/shaka`, and ads, `ima()`, from `/ima`. An app bundles only the plugins it imports, and a plugin's script, page or library loads only when a source of it is loaded.
+- **Opt-in plugins**: `youtube()` from `@js-stack/player/youtube`, `tiktok()`, `mp4()`, `hls()`, `nativeHls()`, `shaka()` from `/tiktok`, `/mp4`, `/hls`, `/native-hls`, `/shaka`, and ads, `ima()`, from `/ima`. An app bundles only the plugins it imports, and a plugin's script, page or library loads only when a source of it is loaded.
 - **For TV remotes**: the embed is out of the tab order, and when it takes focus the player gives it back. `toggle()` and `seekBy(delta)` are the OK and left/right keys.
 
 | Import                     | Size (min+gzip, with the core) | Loaded on first use                     |
@@ -20,6 +20,7 @@ source: https://github.com/vie-stack/stack
 | `@js-stack/player/tiktok`  | about 2.7 KB                   | TikTok's embed page                     |
 | `@js-stack/player/mp4`     | about 2.6 KB                   | nothing                                 |
 | `@js-stack/player/hls`     | about 3.1 KB                   | hls.js from jsDelivr, except where there is no Media Source (iOS Safari) |
+| `@js-stack/player/native-hls` | about 2.8 KB                   | nothing |
 | `@js-stack/player/shaka`   | about 3.0 KB                   | Shaka Player from jsDelivr              |
 | `@js-stack/player/ima`     | about 1.7 KB more              | Google's IMA SDK                        |
 
@@ -44,7 +45,7 @@ const player = createPlayer(element, { autoplay: true })
   .load("https://cdn.example.com/live/master.m3u8");
 ```
 
-- Every plugin is a factory call: `youtube()`, `tiktok()`, `mp4()`, `hls(options?)`, `shaka(options?)` and `ima(options)`. A plugin with the same name as one in use replaces it.
+- Every plugin is a factory call: `youtube()`, `tiktok()`, `mp4()`, `hls(options?)`, `nativeHls(options?)`, `shaka(options?)` and `ima(options)`. A plugin with the same name as one in use replaces it.
 - The first video plugin added that reads a URL plays it. The ads plugin applies to whichever video plugin plays the source; over YouTube or TikTok it does nothing and loads nothing.
 - `load` throws a `PlayerError` with code `source` when no plugin in use reads the source. Calling `load` again plays the next video in the same element: the current one is destroyed, and the listeners stay.
 - Commands before the first `load` wait for it.
