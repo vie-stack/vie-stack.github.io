@@ -56,6 +56,24 @@ createPlayer(element)
 
 `hls()` phát bằng hls.js ở mọi nơi trình duyệt có Media Source (`window.MediaSource`), kể cả engine TV. Chỉ trình duyệt không có nó, như Safari trên iOS, mới phát bằng HLS gốc của mình, và khi đó hls.js không được tải. Trình duyệt không có cả hai thì nhận `error` với code `load`.
 
+## Trình phát HLS của chính nền tảng {#native-hls}
+
+`nativeHls()` phát cùng những URL đó chỉ bằng `<video>`, kể cả nơi có Media Source, và không tải thư viện nào. Hãy chọn một plugin cho mỗi nền tảng, ở đây là trình phát của TV trên LG webOS và hls.js ở nơi khác:
+
+```js
+import { hls } from "@js-stack/player/hls";
+import { isWebOS, nativeHls } from "@js-stack/player/native-hls";
+
+createPlayer(element, { autoplay: true })
+  .use(isWebOS() ? nativeHls({ startBitrate: 2240000 }) : hls())
+  .load("https://cdn.example.com/live/master.m3u8");
+```
+
+- Cả hai plugin đều có tên `hls`: nguồn `{ provider: "hls", id }` và `provider` của lỗi giống nhau với cả hai, và khi dùng cả hai thì plugin thêm sau cùng sẽ phát.
+- `startBitrate` (bit trên giây) là bitrate lúc bắt đầu luồng trên TV LG webOS (từ 3.0, [`bps.start` của LG](https://webostv.developer.lge.com/develop/guides/mediaoption-parameter)). webOS chỉ đọc nó từ type của phần tử `<source>`, nên khi đó luồng được tải qua một `<source>` thay cho `video.src`. Trên nền tảng khác, tuỳ chọn này không có tác dụng.
+- Luồng không tải được cho một `error` với code `load` trong cả hai cách. Với `<source>`, `detail` là sự kiện `error` của phần tử đó.
+- `isWebOS()` cho biết user agent có phải của TV LG webOS không. Bạn cũng có thể dùng điều kiện của riêng mình.
+
 ## Shaka (DASH, HLS, DRM) {#shaka}
 
 ```js
@@ -91,9 +109,11 @@ createPlayer(element).use(drm).load("https://cdn.example.com/movie.mpd");
 | Lỗi       | `load` (mạng, không tìm thấy), `playback` | `load` (mạng), `drm` (key system), `playback` (media, sau một lần khôi phục) | `load` (mạng), `drm`, `playback`  |
 | Trực tiếp | -                                        | có (`duration` là 0)                                                 | có (`duration` là 0)                        |
 
-Cả ba đều có play, pause, seek, mute, `setVolume`, `timeupdate`, `ended`, `start`, `loop` và `controls` (của trình duyệt). `player.video` là phần tử `<video>` khi đã sẵn sàng.
+`nativeHls()` không tải gì, để DRM và luồng trực tiếp cho trình phát của nền tảng, và có các lỗi như MP4.
+
+Tất cả đều có play, pause, seek, mute, `setVolume`, `timeupdate`, `ended`, `start`, `loop` và `controls` (của trình duyệt). `player.video` là phần tử `<video>` khi đã sẵn sàng.
 
 ## Giới hạn {#limits}
 
 - hls.js và Shaka Player không phải của chúng tôi: hãy kiểm tra phiên bản bạn tải có hỗ trợ TV cũ nhất của bạn. Shaka kiểm thử trên Tizen và webOS; hls.js cần Media Source Extensions.
-- Chưa kiểm thử trên phần cứng TV, và luồng có DRM chưa được kiểm thử ở đây ngoài việc chuyển cấu hình.
+- Chưa kiểm thử trên phần cứng TV, kể cả bitrate bắt đầu của `nativeHls()`, và luồng có DRM chưa được kiểm thử ở đây ngoài việc chuyển cấu hình.

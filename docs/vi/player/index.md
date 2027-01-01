@@ -11,7 +11,7 @@ source: https://github.com/vie-stack/stack
 ## Nó cho bạn những gì
 
 - **Một API cho tất cả**: `createPlayer(element, options)`, thêm các plugin nó có thể dùng bằng `.use(plugin)`, và phát một URL hoặc `{ provider, id }` bằng `.load(source)`; rồi `play`, `pause`, `seek`, `mute`, `setVolume`, `destroy`, và các sự kiện `ready`, `play`, `pause`, `ended`, `timeupdate` và `error`.
-- **Plugin tuỳ chọn**: `youtube()` từ `@js-stack/player/youtube`, `tiktok()`, `mp4()`, `hls()`, `shaka()` từ `/tiktok`, `/mp4`, `/hls`, `/shaka`, và quảng cáo, `ima()`, từ `/ima`. Ứng dụng chỉ đóng gói những plugin nó import, và script, trang hay thư viện của một plugin chỉ được tải khi một nguồn của nó được tải.
+- **Plugin tuỳ chọn**: `youtube()` từ `@js-stack/player/youtube`, `tiktok()`, `mp4()`, `hls()`, `nativeHls()`, `shaka()` từ `/tiktok`, `/mp4`, `/hls`, `/native-hls`, `/shaka`, và quảng cáo, `ima()`, từ `/ima`. Ứng dụng chỉ đóng gói những plugin nó import, và script, trang hay thư viện của một plugin chỉ được tải khi một nguồn của nó được tải.
 - **Cho remote TV**: iframe nhúng nằm ngoài thứ tự tab, và khi nó lấy focus thì trình phát trả focus lại. `toggle()` và `seekBy(delta)` là phím OK và phím trái/phải.
 
 | Import                     | Kích thước (min+gzip, kèm phần lõi) | Tải khi dùng lần đầu                  |
@@ -20,6 +20,7 @@ source: https://github.com/vie-stack/stack
 | `@js-stack/player/tiktok`  | khoảng 2,7 KB                       | trang nhúng của TikTok                |
 | `@js-stack/player/mp4`     | khoảng 2,6 KB                       | không gì cả                           |
 | `@js-stack/player/hls`     | khoảng 3,1 KB                       | hls.js từ jsDelivr, trừ nơi không có Media Source (Safari trên iOS) |
+| `@js-stack/player/native-hls` | khoảng 2,8 KB                       | không gì cả |
 | `@js-stack/player/shaka`   | khoảng 3,0 KB                       | Shaka Player từ jsDelivr              |
 | `@js-stack/player/ima`     | thêm khoảng 1,7 KB                  | IMA SDK của Google                    |
 
@@ -44,7 +45,7 @@ const player = createPlayer(element, { autoplay: true })
   .load("https://cdn.example.com/live/master.m3u8");
 ```
 
-- Mỗi plugin là một lời gọi hàm tạo: `youtube()`, `tiktok()`, `mp4()`, `hls(options?)`, `shaka(options?)` và `ima(options)`. Plugin trùng tên với một plugin đang dùng sẽ thay thế nó.
+- Mỗi plugin là một lời gọi hàm tạo: `youtube()`, `tiktok()`, `mp4()`, `hls(options?)`, `nativeHls(options?)`, `shaka(options?)` và `ima(options)`. Plugin trùng tên với một plugin đang dùng sẽ thay thế nó.
 - Plugin video được thêm trước tiên mà đọc được URL sẽ phát nó. Plugin quảng cáo áp dụng cho plugin video nào đang phát nguồn; trên YouTube hoặc TikTok nó không làm gì và không tải gì.
 - `load` ném một `PlayerError` với code `source` khi không plugin nào đang dùng đọc được nguồn. Gọi `load` lần nữa sẽ phát video tiếp theo trong cùng phần tử: video hiện tại bị huỷ, các listener vẫn giữ.
 - Các lệnh gọi trước lần `load` đầu tiên sẽ chờ nó.
