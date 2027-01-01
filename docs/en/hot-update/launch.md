@@ -64,12 +64,43 @@ interface Launch {
   };
   // Set when a downloaded version became active at this launch.
   applied?: string;
+  // createHotUpdateAtStart only: how the check during the start ended.
+  atStart?: "applied" | "no-update" | "late" | "failed";
 }
 ```
 
 ## The ready timer
 
 A stored version has `readyTimeout` milliseconds (default 30000) to call `markReady()`. When it misses it, the status becomes `not-ready` and the next launch rolls back. `readyTimeout: 0` turns the timer off; `maxFailedStarts` still catches a version that never gets that far.
+
+## An update during the start {#at-start}
+
+`createHotUpdate` never makes the user wait: a new version runs from the next launch. To run it in the launch that finds it, use `createHotUpdateAtStart`, with a time limit:
+
+```ts
+import { createHotUpdateAtStart } from "@js-stack/hot-update/at-start";
+
+const updates = createHotUpdateAtStart({
+  // ...the options of createHotUpdate, but checkOnStart
+  startTimeout: 5000, // how long the start may wait for an update
+  onStatus(status) {
+    if (status.state === "downloading") splash.progress(status.done / status.total);
+  },
+});
+```
+
+`start()`, which the plugin calls at the mini app's first load, then waits for the check. A version that is stored in time runs in this launch, **with no reload**, before any code of the mini app ran. Else the version the device has runs, and an update still on its way is kept for the next launch. The kill switch and a rollback on the channel act in this launch too.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `startTimeout` | `5000` | Milliseconds `start()` waits, from its call, for the manifest and the new version's files. |
+| `checkTimeout` | `1500` | Milliseconds of it the manifest has. When it is late (a slow or missing network) the mini app starts at once; only a download makes it wait on. |
+
+- **Status:** `checking`, `downloading`, then `applying` and `up-to-date` when it runs in this launch, or `ready` when it came too late.
+- **`launch().atStart`** says how it ended: `"applied"`, `"no-update"`, `"late"` (a limit passed) or `"failed"` (the check failed: `status().error` says why).
+- **The checks and the rollback are the same.** The version is on trial until `markReady()`. `readyTimeout` counts after the wait: `startTimeout` is added to it when no new version was applied.
+- An app closed while it waits does not count as a failed start of the version it has.
+- Show something from the first moment (a splash screen): the mini app is not there yet. `start()` runs `shared`, so call it after `createMicroHost`.
 
 ## Timeline of an update
 

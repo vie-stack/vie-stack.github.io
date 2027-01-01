@@ -38,7 +38,8 @@ Each optional part is its own subpath, so an app pays only for what it imports:
 | Import | For | Size (min+gzip) |
 | --- | --- | --- |
 | `@js-stack/hot-update` | the shell (host) | about 7.2 KB on top of the `@js-stack/micro` host |
-| `@js-stack/hot-update/js-crypto` | engines or pages without `crypto.subtle` | about 2.1 KB more |
+| `@js-stack/hot-update/js-crypto` | engines or pages without `crypto.subtle` | about 2.4 KB more |
+| `@js-stack/hot-update/at-start` | an update that runs [in the launch that finds it](/hot-update/launch#at-start) | about 0.5 KB more |
 | `@js-stack/hot-update/script` | mini apps built as plain scripts ([webOS 4](/hot-update/old-engines#webos-4)) | about 0.3 KB more |
 | `@js-stack/hot-update/cached-script` | the same, their compiled code [kept by the engine](/hot-update/old-engines#cached-scripts) | about 1 KB more |
 | `@js-stack/hot-update/builtin` | [going back to the built-in version](/hot-update/launch#go-back) | about 0.1 KB more |

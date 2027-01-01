@@ -39,7 +39,7 @@ const news = await host.mount("news", document.getElementById("slot"), {
 
 ## Applying a downloaded version now
 
-A downloaded version runs from the next launch. Apply it at a calm moment instead:
+A downloaded version runs from the next launch. Apply it at a calm moment instead (or [during the start](/hot-update/launch#at-start), with a time limit):
 
 ```ts
 if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
@@ -81,7 +81,7 @@ if (updates.status().state === "ready" && userIsOnTheHomeScreen) {
 | `markReady()` | The running version works: it becomes the last good version, its failed-start count is reset, and versions and files nothing points at any more are deleted. |
 | `applyNow()` | When a downloaded version is waiting, reloads the app (it runs at once) and resolves `true`; else resolves `false`. |
 | `status()` | The current `HotUpdateStatus`. |
-| `launch()` | What runs in this launch: `{ version, source: "builtin" \| "stored", rolledBack?: { from, to, reason }, applied? }`. |
+| `launch()` | What runs in this launch: `{ version, source: "builtin" \| "stored", rolledBack?: { from, to, reason }, applied?, atStart? }`. |
 
 ## Picking the channel
 

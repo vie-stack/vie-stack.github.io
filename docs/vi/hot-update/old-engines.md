@@ -7,8 +7,8 @@ order: 13
 Mục tiêu là Chromium 68 trở lên, giống [`@js-stack/micro`](/micro/old-engines). webOS 4 (Chrome 53) cũng chạy được, với [script thường](/hot-update/old-engines#webos-4).
 
 - Package dùng cú pháp Chromium 68 chạy được và không gọi built-in nào mới hơn (`pnpm legacy`).
-- Module script `blob:`, `import()` một URL `blob:`, `getAllKeys` của IndexedDB, `TextDecoder` và ECDSA của WebCrypto đều có trong Chromium 68. Việc kiểm tra chữ ký của `jsCrypto` cần `BigInt` (Chromium 67).
-- [`createAppUpdate` và `appIndexedDb`](/hot-update/apps#indexeddb) cũng chạy trong ứng dụng build xuống Chrome 53 (webOS 4): localStorage thay cho IndexedDB không đủ chỗ cho một gói, và `crypto.subtle` khi không có `BigInt`.
+- Module script `blob:`, `import()` một URL `blob:`, `getAllKeys` của IndexedDB, `TextDecoder` và ECDSA của WebCrypto đều có trong Chromium 68. `jsCrypto` không cần đến WebCrypto, cũng không cần `BigInt`.
+- [`createAppUpdate` và `appIndexedDb`](/hot-update/apps#indexeddb) cũng chạy trong ứng dụng build xuống Chrome 53 (webOS 4): localStorage thay cho IndexedDB không đủ chỗ cho một gói, và `crypto.subtle`, hoặc `jsCrypto` khi không có nó.
 
 ## webOS 4: script thường {#webos-4}
 
@@ -45,7 +45,7 @@ const updates = createHotUpdate({
 - **Các bước kiểm tra vẫn như cũ.** Chữ ký của manifest, rồi kích thước và SHA-256 của từng file, sau đó thẻ script mới chạy remote entry, từ URL `blob:` của các byte đã kiểm tra. CSP của trang cần `script-src blob:`, như với ES module.
 - **Remote là một script duy nhất.** Một file `.js` khác trong bản build, hay một `import()` còn lại trong script, sẽ tải code theo URL mà không được kiểm tra: CLI từ chối cả hai.
 - **Mỗi loại ứng dụng cần một thư mục phát hành riêng.** Ứng dụng không có `scriptRemotes()` từ chối bản phát hành dạng script thường, và ứng dụng có nó từ chối bản phát hành ES module (`BAD_MANIFEST`), trước khi tải file nào. Phiên bản đang chạy được giữ nguyên.
-- **Việc kiểm tra chữ ký cần `crypto.subtle`**, Chrome 53 có nó trong trang `file:`. `jsCrypto` cần `BigInt`, thứ Chrome 53 không có.
+- **Việc kiểm tra chữ ký dùng `crypto.subtle`**, Chrome 53 có nó trong trang `file:`. Khi trang không có, hãy truyền [`crypto: webCrypto() || jsCrypto`](/hot-update/signatures).
 
 ### Giữ mã đã biên dịch giữa các lần mở {#cached-scripts}
 
@@ -106,9 +106,9 @@ Ví dụ trong Chrome headless (phiên bản hiện tại):
 - crypto bằng JavaScript,
 - cả hai phiên bản dưới CSP của `hot-update csp`.
 
-Với webOS 4, ví dụ được build bằng `preset: "webos4"` và mở từ `file:` trong Chrome headless không có các built-in mà Chrome 53 thiếu: mọi script đều phân tích được theo ES2016 (nên không có `import()` nào), phiên bản đã lưu chạy từ IndexedDB, và từ localStorage khi IndexedDB từ chối ghi, còn file bị sửa thì bị từ chối. Phiên bản có script ném lỗi, bản có sẵn mới hơn khi không có mạng, đường quay về bản đó, và script lấy từ HTTP cache cũng được kiểm tra. Bài kiểm tra này cũng chạy đúng trong Chromium 53 trên máy tính.
+Với webOS 4, ví dụ được build bằng `preset: "webos4"` và mở từ `file:` trong Chrome headless không có các built-in mà Chrome 53 thiếu: mọi script đều phân tích được theo ES2016 (nên không có `import()` nào), phiên bản đã lưu chạy từ IndexedDB, và từ localStorage khi IndexedDB từ chối ghi, còn file bị sửa thì bị từ chối. Phiên bản có script ném lỗi, bản có sẵn mới hơn khi không có mạng, đường quay về bản đó, và script lấy từ HTTP cache cũng được kiểm tra. Bản cập nhật nhận [trong lúc khởi động](/hot-update/launch#at-start) chạy ngay lần đó, hoặc ở lần sau khi CDN chậm, và `jsCrypto` kiểm tra được khi không có `crypto.subtle`. Bài kiểm tra này cũng chạy đúng trong Chromium 53 trên máy tính.
 
-Một ứng dụng đóng gói trên TV webOS 4.10 đã chạy qua: tải về, mở lần sau, không có mạng, sai khoá, một byte bị sửa, remote ném lỗi và remote không bao giờ hiện màn hình đầu tiên. Ở đó, kiểm tra chữ ký bằng `crypto.subtle` mất 13 ms, rồi 5 đến 6 ms, và SHA-256 của 989 KB mất 7 đến 9 ms.
+Một ứng dụng đóng gói trên TV webOS 4.10 đã chạy qua: tải về, bản cập nhật trong lúc khởi động, mở lần sau, không có mạng, sai khoá, một byte bị sửa, remote ném lỗi và remote không bao giờ hiện màn hình đầu tiên. Ở đó, kiểm tra chữ ký bằng `crypto.subtle` mất 13 ms, rồi 5 đến 6 ms, và SHA-256 của 989 KB mất 7 đến 9 ms. Với `jsCrypto` là 158 ms, rồi 68 đến 105 ms, và 313 đến 368 ms.
 
 ## Điều chỉ thiết bị thật mới xác nhận được
 

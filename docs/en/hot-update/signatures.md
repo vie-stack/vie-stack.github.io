@@ -14,7 +14,7 @@ In the app, `webCrypto()` uses `crypto.subtle`. Chromium has it only in **secure
 
 ## The JavaScript fallback
 
-Pass `crypto: jsCrypto` from `@js-stack/hot-update/js-crypto`: SHA-256 and P-256 verification in JavaScript, about 2.1 KB. `webCrypto() || jsCrypto` takes the engine's when there is one:
+Pass `crypto: jsCrypto` from `@js-stack/hot-update/js-crypto`: SHA-256 and P-256 verification in JavaScript, about 2.4 KB. `webCrypto() || jsCrypto` takes the engine's when there is one:
 
 ```ts
 import { createHotUpdate, webCrypto } from "@js-stack/hot-update";
@@ -26,7 +26,7 @@ const updates = createHotUpdate({
 });
 ```
 
-It checks a signature with `BigInt`, which Chromium 67 and newer have. Importing it is safe on any engine: on an older one with `crypto.subtle` (webOS 4, Chrome 53), `webCrypto() || jsCrypto` never needs it. With neither, its `verify` fails with `NO_CRYPTO`: a signature that cannot be checked is never taken as good, no update is downloaded, and the app goes on with the version it has.
+It needs no `BigInt`, so it runs on webOS 4 (Chrome 53) too. A signature check is work for the main thread: a few milliseconds on a laptop, 68 to 158 ms on a webOS 4.10 TV.
 
 The fallback is tested against signatures made by Node, and the example runs with it (`?jscrypto`).
 

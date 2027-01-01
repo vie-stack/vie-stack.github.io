@@ -64,12 +64,43 @@ interface Launch {
   };
   // Set when a downloaded version became active at this launch.
   applied?: string;
+  // createHotUpdateAtStart only: how the check during the start ended.
+  atStart?: "applied" | "no-update" | "late" | "failed";
 }
 ```
 
 ## Bộ đếm giờ sẵn sàng
 
 Phiên bản đã lưu có `readyTimeout` mili giây (mặc định 30000) để gọi `markReady()`. Khi nó trễ, trạng thái thành `not-ready` và lần mở sau quay lại. `readyTimeout: 0` tắt bộ đếm giờ; `maxFailedStarts` vẫn bắt được phiên bản không bao giờ chạy được tới đó.
+
+## Cập nhật ngay trong lúc khởi động {#at-start}
+
+`createHotUpdate` không bao giờ bắt người dùng chờ: phiên bản mới chạy từ lần mở sau. Để chạy nó ngay trong lần mở tìm thấy nó, dùng `createHotUpdateAtStart`, với giới hạn thời gian:
+
+```ts
+import { createHotUpdateAtStart } from "@js-stack/hot-update/at-start";
+
+const updates = createHotUpdateAtStart({
+  // ...the options of createHotUpdate, but checkOnStart
+  startTimeout: 5000, // how long the start may wait for an update
+  onStatus(status) {
+    if (status.state === "downloading") splash.progress(status.done / status.total);
+  },
+});
+```
+
+Khi đó `start()`, được plugin gọi ở lần nạp mini app đầu tiên, chờ lần kiểm tra. Phiên bản được lưu kịp sẽ chạy ngay trong lần mở này, **không cần tải lại trang**, trước khi có code nào của mini app chạy. Nếu không kịp, phiên bản đang có trên thiết bị chạy, và bản cập nhật còn đang tải được giữ cho lần mở sau. Công tắc ngắt và việc quay lại phiên bản cũ trên kênh cũng có tác dụng ngay trong lần mở này.
+
+| Tuỳ chọn | Mặc định | Tác dụng |
+| --- | --- | --- |
+| `startTimeout` | `5000` | Số mili giây `start()` chờ, tính từ lúc gọi, để có manifest và các file của phiên bản mới. |
+| `checkTimeout` | `1500` | Phần thời gian trong đó dành cho manifest. Khi nó đến trễ (mạng chậm hoặc không có mạng), mini app khởi động ngay; chỉ khi đang tải phiên bản mới thì mới chờ tiếp. |
+
+- **Trạng thái:** `checking`, `downloading`, rồi `applying` và `up-to-date` khi nó chạy trong lần mở này, hoặc `ready` khi nó đến quá trễ.
+- **`launch().atStart`** cho biết kết quả: `"applied"` (đã áp dụng), `"no-update"` (không có gì mới), `"late"` (hết thời gian chờ) hoặc `"failed"` (lần kiểm tra thất bại: `status().error` cho biết lý do).
+- **Các bước kiểm tra và việc quay lại vẫn như cũ.** Phiên bản mới ở giai đoạn thử cho tới khi có `markReady()`. `readyTimeout` tính sau thời gian chờ: `startTimeout` được cộng thêm vào nó khi không có phiên bản mới nào được áp dụng.
+- Ứng dụng bị đóng trong lúc chờ không bị tính là một lần mở lỗi của phiên bản đang có.
+- Hãy hiện gì đó ngay từ đầu (màn hình chờ): lúc này mini app chưa có. `start()` gọi `shared`, nên hãy gọi nó sau `createMicroHost`.
 
 ## Diễn biến của một lần cập nhật
 
